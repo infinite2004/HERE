@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+
+# Project source materials are shared separately from the public repository.
+/design/HERE_V0.2.3..pen
+/docs/HERE_V0_Pen_Design_Spec.md
+/docs/HERE_Visual_System_Afterglow.md

@@ -1,0 +1,40 @@
+# HERE V0.3
+
+HERE turns individual availability into shared real-world opportunities. The intended journey is World → Pulse → Opportunity → Commitment → Gathering → Relationship.
+
+The current milestone is a working World prototype with fictional availability signals, a constellation and list view, and a locally saved Pulse intent draft. Plans and Orbit are placeholders. The [development checklist](TODO.md) records what is implemented and what remains.
+
+## Run locally
+
+Use Node.js 24 LTS and npm.
+
+```sh
+git clone https://github.com/infinite2004/HERE.git
+cd HERE
+npm ci
+npm run dev
+```
+
+Open the localhost URL printed by Vite. For an iPhone on the same Wi‑Fi network, run `npm run dev -- --host 0.0.0.0` and open the Mac’s LAN URL in Safari.
+
+```sh
+npm run lint
+npm run build
+```
+
+Try selecting Maya or Jonah in World, switching to the list, and saving an intent through **I’m open**. Reload to verify that the list preference and saved intent persist. To reset the prototype, remove the `here-world-v1` Local Storage entry for the preview origin and reload.
+
+## Pick up development
+
+1. Read [AGENTS.md](AGENTS.md) and check the [development checklist](TODO.md). Pulse timing and duration are the next slice.
+2. Get the approved Pen design and supporting specs from the project maintainer. Place `HERE_V0.2.3..pen` in `design/` and `HERE_V0_Pen_Design_Spec.md` and `HERE_Visual_System_Afterglow.md` in `docs/`. These files are shared separately. The prototype runs with the checked-in code and dependencies.
+3. Open the design in Pencil. Use the V0.2.3 implementation handoff for canonical tokens and screen contracts, V0.2.1 for interactions, and V0.2.2 for recovery states. Inspect the relevant numbered frame for visual reference.
+4. Implement and verify one vertical feature at a time. Include browser checks and update the checklist when the feature is ready.
+
+| Path | What lives there |
+| --- | --- |
+| `src/App.tsx`, `src/components/AppShell.tsx` | Routes, shell, and bottom navigation |
+| `src/screens/World.tsx`, `src/components/constellation/` | World screen, person selection, and list alternative |
+| `src/components/pulse/PulseSheet.tsx` | Pulse intent draft flow |
+| `src/store/useHereStore.ts`, `src/data/world.ts` | Zustand state, local persistence, and fictional seed data |
+| `src/components/ui/`, `src/index.css` | Shared controls, semantic tokens, and responsive styles |
