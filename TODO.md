@@ -1,26 +1,26 @@
 # HERE V0.3 development checklist
 
-**Current milestone:** The participant journey runs from World through mutual Orbit. Continue with researcher controls, QA, and deployment.
+**Current milestone:** The participant journey and research controls are implemented. Browser QA passed. Physical iPhone verification remains open.
 
 ## 1. Application foundation
 
 - [x] Define semantic Living Orbit design tokens and bundle the approved fonts.
 - [x] Build reusable Button, StatusChip, BottomSheet, PersonNode, and AppShell components.
-- [x] Wire World, Plans, and Orbit routes and bottom navigation. Plans and Orbit are placeholders.
+- [x] Wire World, Plans, and Orbit routes and bottom navigation.
 - [x] Support 320–430px, visible keyboard focus, reduced motion, safe areas, and large text.
 
 ## 2. World
 
 - [x] Render the SVG constellation with trust rings, edges, and a reduced-motion entrance.
 - [x] Render fictional person nodes with text labels and an equivalent list view.
-- [x] Represent seeded availability, the idle self node, and a forming signal. Derive live World from Pulse state in milestone 3.
+- [x] Show seeded availability, the self node, and the forming signal. Derive live World from Pulse state.
 - [x] Support node selection, relationship context, a persisted view preference, and opening the Pulse sheet.
 
 ## 3. Pulse
 
 - [x] Complete intent selection within the Pulse flow. Save changes as they happen and preserve the selection on Back, close, and reload.
 - [x] Add Now, Later today, and Tomorrow with a saved draft, keyboard-accessible duration, and validation for the next 24 hours.
-- [x] Add Friends and Friends and friends of friends, persist the choice, and explain visibility.
+- [x] Let participants choose Friends or Friends and friends of friends. Persist the choice and explain visibility.
 - [x] Start or schedule a local Pulse, show its remaining time in World, and reconcile start and expiry after reload or time away.
 - [x] Edit, discard, pause, resume, and explicitly end a Pulse. Recover edits after reload and carry them into a new draft if the current Pulse expires.
 
@@ -50,7 +50,8 @@
 
 - [x] Add a separate researcher route for scenario selection, simulated opportunities and participants, time jumps, and reset.
 - [x] Record anonymous action names and elapsed time only after participant opt-in. Provide local export, revocation, and a test guide for sections 42–45.
-- [ ] Complete mobile and end-to-end QA. World passed Chromium and WebKit at 320, 390, and 430px. Verify on a physical iPhone and test the full journey, recovery states, keyboard flow, and large text as milestones land.
+- [x] Verify the full journey in Chromium and WebKit at 320, 390, and 430px. Cover recovery, keyboard flow, reduced motion, and 150% text at 320px.
+- [ ] Verify on a physical iPhone. Check touch targets, Safari safe areas, and time-away recovery.
 - [ ] Deploy the prototype with client-side route fallback, then verify refresh and direct navigation on the hosted routes.
 
 ## Start here

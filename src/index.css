@@ -265,7 +265,7 @@ button:not(:disabled), a[href] { cursor: pointer; }
 }
 
 @container (width < 17rem) {
-  .view-toggle { display: none; }
+  .world-tools .view-toggle { display: none; }
 }
 
 .world-headline { margin: 6px 20px 0; }
