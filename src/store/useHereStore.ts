@@ -24,6 +24,12 @@ type HereState = {
   activePulse: ActivePulse | null
   editDraft: PulseEditDraft | null
   opportunityScenario: OpportunityScenario
+  researchOffset: number
+  setOpportunityScenario: (scenario: OpportunityScenario) => void
+  startDemoOpportunity: () => void
+  advanceDemoClock: (minutes: number) => void
+  simulateParticipantGroup: (gatheringId: string, waiting: boolean) => void
+  resetDemo: () => void
   opportunityDecisions: Record<string, OpportunityDecision>
   gatherings: Record<string, Gathering>
   toggleWorldView: () => void
@@ -51,7 +57,7 @@ type HereState = {
 }
 
 export const useHereStore = create<HereState>()(persist(
-  (set, get) => ({
+  (set, get, api): HereState => ({
     worldView: 'spatial',
     orbitView: 'spatial',
     connections: initialOrbit,
@@ -60,7 +66,7 @@ export const useHereStore = create<HereState>()(persist(
     requestConnection: (gatheringId, personId) => {
       const { blockedPeople, connections, gatherings } = get()
       const gathering = gatherings[gatheringId]
-      const now = Date.now()
+      const now = prototypeNow()
       if (!gathering || blockedPeople.includes(personId) || connections[personId]) return
       if (getGatheringState(gathering, now)?.status !== 'completed') return
       if (gathering.feedback?.status !== 'saved' || !gathering.feedback.reconnectWith.includes(personId)) return
@@ -106,6 +112,28 @@ export const useHereStore = create<HereState>()(persist(
     activePulse: null,
     editDraft: null,
     opportunityScenario: 'normal',
+    researchOffset: 0,
+    setOpportunityScenario: (opportunityScenario) => set({ opportunityScenario }),
+    startDemoOpportunity: () => {
+      const startsAt = prototypeNow()
+      set({
+        activePulse: { intent: 'Make', audience: 'friends-of-friends', startsAt, endsAt: startsAt + 90 * 60_000 },
+        editDraft: null,
+      })
+    },
+    advanceDemoClock: (minutes) => set(({ researchOffset }) => ({ researchOffset: researchOffset + minutes * 60_000 })),
+    simulateParticipantGroup: (gatheringId, waiting) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering) return
+      const status = getGatheringState(gathering, prototypeNow())?.status
+      if (status === 'waiting' || status === 'viable') {
+        set({ gatherings: { ...gatherings, [gatheringId]: {
+          ...gathering, waitsForParticipants: waiting, staggeredParticipants: false,
+        } } })
+      }
+    },
+    resetDemo: () => set(api.getInitialState()),
     opportunityDecisions: {},
     gatherings: {},
     toggleWorldView: () => set((state) => ({
@@ -120,7 +148,7 @@ export const useHereStore = create<HereState>()(persist(
     saveDraftAudience: (draftAudience) => set({ draftAudience }),
     activatePulse: (preferredPerson) => {
       const { draftIntent, draftTiming, draftAudience, activePulse } = get()
-      const now = Date.now()
+      const now = prototypeNow()
       if (!draftIntent || !isPulseTimingValid(draftTiming, now) || getPulseStatus(activePulse, now) !== 'idle') return false
 
       const startsAt = draftTiming.start === 'now' ? now : (draftTiming.scheduledAt ?? now)
@@ -147,7 +175,7 @@ export const useHereStore = create<HereState>()(persist(
     },
     beginPulseEdit: () => {
       const { activePulse, editDraft } = get()
-      const now = Date.now()
+      const now = prototypeNow()
       if (!activePulse || getPulseStatus(activePulse, now) === 'idle') return false
       if (!editDraft) set({ editDraft: makePulseEditDraft(activePulse, now) })
       return true
@@ -159,7 +187,7 @@ export const useHereStore = create<HereState>()(persist(
     discardPulseEdit: () => set({ editDraft: null }),
     savePulseEdit: () => {
       const { activePulse, editDraft } = get()
-      const now = Date.now()
+      const now = prototypeNow()
       if (!activePulse || !editDraft || getPulseStatus(activePulse, now) === 'idle') return false
       const { intent, timing, audience } = editDraft
       if (!isPulseTimingValid(timing, now)) return false
@@ -177,7 +205,7 @@ export const useHereStore = create<HereState>()(persist(
     },
     togglePulsePaused: () => {
       const { activePulse } = get()
-      const status = getPulseStatus(activePulse, Date.now())
+      const status = getPulseStatus(activePulse, prototypeNow())
       if (activePulse && (status === 'live' || status === 'paused')) {
         set({ activePulse: { ...activePulse, paused: status === 'live' } })
       }
@@ -185,7 +213,7 @@ export const useHereStore = create<HereState>()(persist(
     endPulse: () => set({ activePulse: null, editDraft: null }),
     decideOpportunity: (opportunity, decision) => {
       const { activePulse, opportunityDecisions, opportunityScenario, gatherings, blockedPeople } = get()
-      const now = Date.now()
+      const now = prototypeNow()
       const status = getOpportunityStatus(opportunity, activePulse, now, opportunityScenario, opportunityDecisions[opportunity.id], blockedPeople)
       if (status !== 'available') return
       set({
@@ -206,7 +234,7 @@ export const useHereStore = create<HereState>()(persist(
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
       if (!gathering || gathering.feedback) return
-      const state = getGatheringState(gathering, Date.now())
+      const state = getGatheringState(gathering, prototypeNow())
       if (state?.status !== 'completed') return
       const privateFeedback: GatheringFeedback = feedback.status === 'saved'
         ? {
@@ -222,14 +250,14 @@ export const useHereStore = create<HereState>()(persist(
     setAttendance: (gatheringId, attendance) => {
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
-      if (!gathering || getGatheringState(gathering, Date.now())?.status !== 'locked') return
+      if (!gathering || getGatheringState(gathering, prototypeNow())?.status !== 'locked') return
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, attendance } } })
     },
     leaveGathering: (gatheringId) => {
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
       if (!gathering) return
-      const status = getGatheringState(gathering, Date.now())?.status
+      const status = getGatheringState(gathering, prototypeNow())?.status
       if (status !== 'waiting' && status !== 'viable' && status !== 'locked') return
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, cancellation: 'left' } } })
     },
@@ -243,7 +271,7 @@ export const useHereStore = create<HereState>()(persist(
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
       if (!gathering) return
-      const now = Date.now()
+      const now = prototypeNow()
       const status = getGatheringState(gathering, now)?.status
       if (status !== 'locked') return
       const changes = update === 'cancel' ? { cancellation: 'group' as const } : { changedAt: now }
@@ -253,7 +281,7 @@ export const useHereStore = create<HereState>()(persist(
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
       if (!gathering) return
-      const now = Date.now()
+      const now = prototypeNow()
       const state = getGatheringState(gathering, now)
       if (state?.status !== 'viable' || state.participantIds.length >= state.seed.capacity) return
       const existing = gathering.invitations ?? []
@@ -266,7 +294,7 @@ export const useHereStore = create<HereState>()(persist(
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
       const invite = gathering?.invitations?.find(({ id }) => id === inviteId)
-      const now = Date.now()
+      const now = prototypeNow()
       if (!invite || getInvitationStatus(invite, now) !== 'open') return
       const state = getGatheringState(gathering, now)
       if (action === 'claim' && (state?.status !== 'viable' || state.participantIds.length >= state.seed.capacity)) return
@@ -279,10 +307,14 @@ export const useHereStore = create<HereState>()(persist(
     name: 'here-world-v1',
     partialize: ({
       worldView, orbitView, connections, blockedPeople, privateReports, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
-      opportunityScenario, opportunityDecisions, gatherings,
+      opportunityScenario, opportunityDecisions, gatherings, researchOffset,
     }) => ({
       worldView, orbitView, connections, blockedPeople, privateReports, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
-      opportunityScenario, opportunityDecisions, gatherings,
+      opportunityScenario, opportunityDecisions, gatherings, researchOffset,
     }),
   },
 ))
+
+export function prototypeNow() {
+  return Date.now() + useHereStore.getState().researchOffset
+}

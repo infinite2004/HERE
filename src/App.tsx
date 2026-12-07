@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell'
 import { GatheringScreen } from './screens/Gathering'
 import { InvitationScreen } from './screens/Invitation'
 import { Orbit } from './screens/Orbit'
+import { Researcher } from './screens/Researcher'
 import { Relationship } from './screens/Relationship'
 import { Plans } from './screens/Plans'
 import { World } from './screens/World'
@@ -10,6 +11,7 @@ import { World } from './screens/World'
 export function App() {
   return (
     <Routes>
+      <Route path="research" element={<Researcher />} />
       <Route element={<AppShell />}>
         <Route index element={<World />} />
         <Route path="invite/:gatheringId/:inviteId" element={<InvitationScreen />} />

@@ -5,7 +5,7 @@ import { PulseAudienceFields } from './PulseAudienceFields'
 import { PulseTimingFields } from './PulseTimingFields'
 import { getParticipantName } from '../../data/gatherings'
 import { intents } from '../../data/world'
-import { useHereStore } from '../../store/useHereStore'
+import { prototypeNow, useHereStore } from '../../store/useHereStore'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Button } from '../ui/Button'
 
@@ -104,7 +104,7 @@ export function PulseSheet({ onClose, editing = false, originalStart, preferredP
         <div className="pulse-actions">
           <Button variant="secondary" onClick={() => goTo('intent')}>Back</Button>
           <Button onClick={() => {
-            if (!isPulseTimingValid(timing, Date.now())) {
+            if (!isPulseTimingValid(timing, prototypeNow())) {
               setError('Choose a future start within the next 24 hours.')
               return
             }

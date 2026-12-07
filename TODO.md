@@ -48,13 +48,13 @@
 
 ## 7. Research, testing, and deployment
 
-- [ ] Build a separate researcher interface for picking scenarios, triggering opportunities, simulating participants, and resetting the session.
+- [x] Add a separate researcher route for scenario selection, simulated opportunities and participants, time jumps, and reset.
 - [ ] Record anonymous usability events only with participant consent. Use the test scenarios and research questions in sections 42–45 of the product specification. See the [README](README.md#pick-up-development) for access.
 - [ ] Complete mobile and end-to-end QA. World passed Chromium and WebKit at 320, 390, and 430px. Verify on a physical iPhone and test the full journey, recovery states, keyboard flow, and large text as milestones land.
 - [ ] Deploy the prototype with client-side route fallback, then verify refresh and direct navigation on the hosted routes.
 
 ## Start here
 
-Open the approved design in Pencil and inspect **IMPLEMENTATION READY / HERE V0.2.3**, the **V0.2.1 Interaction Architecture**, and the Opportunity and recovery frames. Start with deterministic matching from the active Pulse and seeded people. Verify audience, time, and intent before connecting acceptance to a commitment.
+Use **/research** to drive local simulations. The Pencil handoff and sections 42–45 of the supporting product spec cover the participant journey and research questions.
 
 For each feature, run `npm run lint` and `npm run build`. Exercise the feature in the browser at a reference and compact mobile width. Update this checklist with the completed behavior and any verification still pending.

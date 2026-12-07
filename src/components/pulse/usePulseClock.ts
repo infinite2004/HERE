@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react'
-import { useHereStore } from '../../store/useHereStore'
+import { prototypeNow, useHereStore } from '../../store/useHereStore'
 
 export function usePulseClock() {
   const pulse = useHereStore((state) => state.activePulse)
   const reconcilePulse = useHereStore((state) => state.reconcilePulse)
-  const [now, setNow] = useState(Date.now)
+  const offset = useHereStore((state) => state.researchOffset)
+  const [now, setNow] = useState(prototypeNow)
 
   useEffect(() => {
     if (!pulse) return
     let timer: number | undefined
     function sync() {
       window.clearTimeout(timer)
-      const current = Date.now()
+      const current = prototypeNow()
       setNow(current)
       reconcilePulse(current)
       if (pulse && current < pulse.endsAt) {
@@ -31,7 +32,7 @@ export function usePulseClock() {
       window.removeEventListener('focus', sync)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [pulse, reconcilePulse])
+  }, [pulse, reconcilePulse, offset])
 
   return { pulse, now }
 }

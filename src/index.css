@@ -303,6 +303,7 @@ button:not(:disabled), a[href] { cursor: pointer; }
 .world-pulse-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .world-pulse-actions > button { flex: 1 1 auto; padding-inline: 12px; }
 
+.research-screen { max-width: 430px; margin-inline: auto; padding-block-start: max(28px, env(safe-area-inset-top)); }
 .dispatch-screen {
   display: grid;
   gap: 24px;

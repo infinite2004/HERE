@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useHereStore } from '../../store/useHereStore'
 
 export function useClock() {
+  const offset = useHereStore((state) => state.researchOffset)
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const sync = () => setNow(Date.now())
@@ -13,5 +15,5 @@ export function useClock() {
       document.removeEventListener('visibilitychange', sync)
     }
   }, [])
-  return now
+  return now + offset
 }

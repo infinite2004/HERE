@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { prototypeNow } from '../../store/useHereStore'
 import { formatPulseTime, getPresetStart, isPulseTimingValid, pulseDurations, type PulseStart, type PulseTiming } from '../../data/pulse'
 
 const startOptions: { value: PulseStart; label: string }[] = [
@@ -13,7 +14,7 @@ export function PulseTimingFields({ timing, onChange, error, originalStart }: {
   error: string
   originalStart?: number
 }) {
-  const [openedAt] = useState(Date.now)
+  const [openedAt] = useState(prototypeNow)
   const valid = isPulseTimingValid(timing, openedAt)
   const startsAt = timing.scheduledAt ?? Math.min(originalStart ?? openedAt, openedAt)
   const endsAt = startsAt + timing.duration * 60_000
@@ -29,7 +30,7 @@ export function PulseTimingFields({ timing, onChange, error, originalStart }: {
               name="pulse-start"
               checked={timing.start === value}
               onChange={() => {
-                onChange({ ...timing, start: value, scheduledAt: getPresetStart(value, Date.now()) })
+                onChange({ ...timing, start: value, scheduledAt: getPresetStart(value, prototypeNow()) })
               }}
             />
             <span>{label}</span>
@@ -44,7 +45,7 @@ export function PulseTimingFields({ timing, onChange, error, originalStart }: {
             required
             value={timing.scheduledAt === null ? '' : toLocalTime(timing.scheduledAt)}
             onChange={(event) => {
-              const date = new Date()
+              const date = new Date(prototypeNow())
               if (timing.start === 'tomorrow') date.setDate(date.getDate() + 1)
               const [hour, minute] = event.currentTarget.value.split(':').map(Number)
               date.setHours(hour, minute, 0, 0)

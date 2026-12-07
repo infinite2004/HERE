@@ -8,7 +8,7 @@ import { getPulseStatus } from '../data/pulse'
 import { getOpportunitySeed } from '../data/opportunities'
 import { formatSharedMoments } from '../data/orbit'
 import { worldPeople } from '../data/world'
-import { useHereStore } from '../store/useHereStore'
+import { prototypeNow, useHereStore } from '../store/useHereStore'
 
 export function Relationship() {
   const { id = '' } = useParams()
@@ -38,7 +38,7 @@ export function Relationship() {
             <p>{person?.relationship ?? 'Connected through a shared gathering'}</p>
             {seed && gathering && <p>{seed.title} · {new Date(gathering.opportunity.startsAt).toLocaleDateString()}</p>}
           </article>
-          {getPulseStatus(activePulse, Date.now()) === 'idle'
+          {getPulseStatus(activePulse, prototypeNow()) === 'idle'
             ? <Link to="/" state={{ preferredPerson: id }} className="button button--primary">Do something</Link>
             : <p>A Pulse is already set. Manage it in <Link to="/" className="relationship-back">World</Link>.</p>}
           <div className="relationship-controls">
