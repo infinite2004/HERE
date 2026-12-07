@@ -34,7 +34,7 @@
 ## 5. Commitment and gathering
 
 - [x] Open a persisted Forming plan after acceptance and show waiting, minimum reached, and cutoff outcomes.
-- [ ] Support variable minimum and maximum group sizes with deterministic changes in participation.
+- [x] Use per-activity minimum and maximum sizes and simulate timed arrivals and departures.
 - [ ] Implement optional Need One invitations and the approved share, claim, expiry, and revocation states.
 - [ ] Implement the Locked transition, confirmed logistics, and reduced-motion alternative.
 - [ ] Implement attendance, plan changes, and cancellation. Replace the Plans placeholder with state-driven plan views.

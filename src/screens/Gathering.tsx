@@ -1,9 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
 import { StatusChip } from '../components/ui/StatusChip'
 import { useClock } from '../components/ui/useClock'
-import { getGatheringState } from '../data/gatherings'
+import { getGatheringState, getParticipantName } from '../data/gatherings'
 import { formatPulseTime } from '../data/pulse'
-import { worldPeople } from '../data/world'
 import { useHereStore } from '../store/useHereStore'
 
 const titles = {
@@ -34,7 +33,7 @@ export function GatheringScreen() {
   return (
     <section className="dispatch-screen">
       <header>
-        <StatusChip>Forming</StatusChip>
+        <StatusChip>Simulated plan</StatusChip>
         <h1>{titles[status]}</h1>
         <p>{seed.minimum} minimum · {seed.capacity} maximum</p>
       </header>
@@ -45,7 +44,7 @@ export function GatheringScreen() {
             <ellipse cx="160" cy="48" rx="145" ry="40" />
           </svg>
           <ul aria-label="Confirmed participants">
-            {participantIds.map((id) => <li key={id}>{id === 'you' ? 'You' : worldPeople.find((person) => person.id === id)?.name}</li>)}
+            {participantIds.map((id) => <li key={id}>{getParticipantName(id)}</li>)}
           </ul>
         </div>
         <p role="status">

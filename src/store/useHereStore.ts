@@ -126,7 +126,14 @@ export const useHereStore = create<HereState>()(persist(
       set({
         opportunityDecisions: { ...opportunityDecisions, [opportunity.id]: decision },
         ...(decision === 'accepted' && {
-          gatherings: { ...gatherings, [opportunity.id]: { opportunity, acceptedAt: now, waitsForParticipants: opportunityScenario === 'waiting' } },
+          gatherings: {
+            ...gatherings,
+            [opportunity.id]: {
+              opportunity, acceptedAt: now,
+              waitsForParticipants: opportunityScenario === 'waiting',
+              staggeredParticipants: opportunityScenario === 'staggered',
+            },
+          },
         }),
       })
     },
