@@ -2,10 +2,12 @@ import { motion, useReducedMotion } from 'motion/react'
 import { worldPeople } from '../../data/world'
 import { PersonNode } from './PersonNode'
 
-export function WorldConstellation({ view, selectedId, onSelect }: {
+export function WorldConstellation({ view, selectedId, onSelect, selfStatus, live }: {
   view: 'spatial' | 'list'
   selectedId: string | null
   onSelect: (id: string) => void
+  selfStatus: string
+  live: boolean
 }) {
   const reducedMotion = useReducedMotion()
 
@@ -34,9 +36,9 @@ export function WorldConstellation({ view, selectedId, onSelect }: {
           onSelect={() => onSelect(person.id)}
         />
       ))}
-      <div className="constellation__marker constellation__marker--self">
+      <div className={`constellation__marker constellation__marker--self${live ? ' constellation__marker--live' : ''}`}>
         <span aria-hidden="true" />
-        <p><strong>You</strong><br />Not open</p>
+        <p><strong>You</strong><br />{selfStatus}</p>
       </div>
       <div className="constellation__marker constellation__marker--forming">
         <span aria-hidden="true" />

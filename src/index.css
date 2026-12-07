@@ -291,6 +291,18 @@ button:not(:disabled), a[href] { cursor: pointer; }
   font-weight: 500;
   line-height: 1.2;
 }
+.constellation__marker--live > span {
+  background: var(--color-activation);
+  border-color: var(--color-activation);
+  box-shadow: 0 0 16px var(--color-activation);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .constellation__marker--live > span { animation: pulse-activate 360ms ease-out; }
+  @keyframes pulse-activate {
+    from { box-shadow: 0 0 0 0 var(--color-activation); }
+    to { box-shadow: 0 0 16px 8px transparent; }
+  }
+}
 .world-action { margin-inline: var(--gutter); }
 
 .sheet-dialog {

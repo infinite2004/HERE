@@ -16,6 +16,7 @@ export function PulseSheet({ onClose }: { onClose: () => void }) {
   const saveTiming = useHereStore((state) => state.saveDraftTiming)
   const audience = useHereStore((state) => state.draftAudience)
   const saveAudience = useHereStore((state) => state.saveDraftAudience)
+  const activatePulse = useHereStore((state) => state.activatePulse)
   const [error, setError] = useState('')
   const saveDraftIntent = useHereStore((state) => state.saveDraftIntent)
   const [step, setStep] = useState<'intent' | 'timing' | 'audience'>('intent')
@@ -97,7 +98,13 @@ export function PulseSheet({ onClose }: { onClose: () => void }) {
         <PulseAudienceFields audience={audience} onChange={saveAudience} />
         <div className="pulse-actions">
           <Button variant="secondary" onClick={() => setStep('timing')}>Back</Button>
-          <Button onClick={onClose}>Save draft</Button>
+          <Button onClick={() => {
+            if (activatePulse()) onClose()
+            else {
+              setError('Review your start time and try again.')
+              setStep('timing')
+            }
+          }}>{timing.start === 'now' ? 'Go live' : 'Schedule Pulse'}</Button>
         </div>
       </>}
     </BottomSheet>

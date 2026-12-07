@@ -1,3 +1,5 @@
+import type { Intent } from './world'
+
 export const pulseDurations = [30, 60, 90, 120, 180] as const
 export type PulseDuration = typeof pulseDurations[number]
 export type PulseStart = 'now' | 'later' | 'tomorrow'
@@ -37,4 +39,20 @@ export type PulseAudience = 'friends' | 'friends-of-friends'
 export const pulseAudienceLabels: Record<PulseAudience, string> = {
   friends: 'Friends',
   'friends-of-friends': 'Friends and friends of friends',
+}
+
+export type ActivePulse = {
+  intent: Intent
+  audience: PulseAudience
+  startsAt: number
+  endsAt: number
+}
+
+export function getPulseStatus(pulse: ActivePulse | null, now: number) {
+  if (!pulse || pulse.endsAt <= now) return 'idle'
+  return pulse.startsAt > now ? 'scheduled' : 'live'
+}
+
+export function getPulseMinutesRemaining(pulse: ActivePulse, now: number) {
+  return Math.max(0, Math.ceil((pulse.endsAt - now) / minute))
 }
