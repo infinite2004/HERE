@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { getOpportunityStatus, type Opportunity, type OpportunityDecision, type OpportunityScenario } from '../data/opportunities'
-import { getGatheringState, getInvitationStatus, type Gathering } from '../data/gatherings'
+import { getGatheringState, getInvitationStatus, type Attendance, type Gathering } from '../data/gatherings'
 import type { Intent } from '../data/world'
 import { defaultPulseTiming, getPulseStatus, isPulseTimingValid, makePulseEditDraft, type ActivePulse, type PulseAudience, type PulseEditDraft, type PulseTiming } from '../data/pulse'
 
@@ -30,6 +30,10 @@ type HereState = {
   togglePulsePaused: () => void
   endPulse: () => void
   decideOpportunity: (opportunity: Opportunity, decision: OpportunityDecision) => void
+  setAttendance: (gatheringId: string, attendance: Attendance) => void
+  leaveGathering: (gatheringId: string) => void
+  acknowledgePlanChange: (gatheringId: string) => void
+  simulatePlanUpdate: (gatheringId: string, update: 'change' | 'cancel') => void
   createInvitation: (gatheringId: string) => void
   resolveInvitation: (gatheringId: string, inviteId: string, action: 'claim' | 'revoke') => void
 }
@@ -138,6 +142,36 @@ export const useHereStore = create<HereState>()(persist(
           },
         }),
       })
+    },
+    setAttendance: (gatheringId, attendance) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering || getGatheringState(gathering, Date.now())?.status !== 'locked') return
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, attendance } } })
+    },
+    leaveGathering: (gatheringId) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering) return
+      const status = getGatheringState(gathering, Date.now())?.status
+      if (status !== 'waiting' && status !== 'viable' && status !== 'locked') return
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, cancellation: 'left' } } })
+    },
+    acknowledgePlanChange: (gatheringId) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering?.changedAt) return
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, acknowledgedChange: gathering.changedAt } } })
+    },
+    simulatePlanUpdate: (gatheringId, update) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering) return
+      const now = Date.now()
+      const status = getGatheringState(gathering, now)?.status
+      if (status !== 'locked') return
+      const changes = update === 'cancel' ? { cancellation: 'group' as const } : { changedAt: now }
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, ...changes } } })
     },
     createInvitation: (gatheringId) => {
       const { gatherings } = get()

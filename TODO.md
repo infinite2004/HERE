@@ -37,7 +37,7 @@
 - [x] Use per-activity minimum and maximum sizes and simulate timed arrivals and departures.
 - [x] Create, copy, preview, claim, expire, and revoke one optional invitation in the local simulation.
 - [x] Lock at capacity or at a viable cutoff, freeze the confirmed roster, and reveal logistics with reduced-motion support.
-- [ ] Implement attendance, plan changes, and cancellation. Replace the Plans placeholder with state-driven plan views.
+- [x] Show saved plans by status and support attendance, changed instructions, and cancellation with recovery after refresh.
 
 ## 6. Relationships
 

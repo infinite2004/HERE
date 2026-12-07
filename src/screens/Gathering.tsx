@@ -13,6 +13,8 @@ const titles = {
   waiting: 'Waiting for commitments',
   viable: 'The plan can happen',
   locked: 'It’s happening',
+  completed: 'Gathering complete',
+  cancelled: 'Plan cancelled',
   expired: 'That plan didn’t lock',
 }
 
@@ -21,6 +23,10 @@ export function GatheringScreen() {
   const gathering = useHereStore((state) => state.gatherings[id])
   const now = useClock()
   const reduceMotion = useReducedMotion()
+  const setAttendance = useHereStore((state) => state.setAttendance)
+  const leaveGathering = useHereStore((state) => state.leaveGathering)
+  const acknowledgeChange = useHereStore((state) => state.acknowledgePlanChange)
+  const [leaveOpen, setLeaveOpen] = useState(false)
   const createInvitation = useHereStore((state) => state.createInvitation)
   const resolveInvitation = useHereStore((state) => state.resolveInvitation)
   const [shareOpen, setShareOpen] = useState(false)
@@ -42,12 +48,16 @@ export function GatheringScreen() {
   const inviteStatus = invite && getInvitationStatus(invite, now)
   const invitePath = invite ? `/invite/${encodeURIComponent(id)}/${encodeURIComponent(invite.id)}` : ''
   const inviteLink = invite ? new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + invitePath, window.location.origin).href : ''
+  const canLeave = status === 'viable' || status === 'waiting' || status === 'locked'
+  const changed = status === 'locked' && gathering.changedAt !== gathering.acknowledgedChange
+  const heading = status === 'cancelled' && gathering.cancellation === 'left' ? 'You left the plan'
+    : status === 'locked' && gathering.attendance && gathering.attendance !== 'did-not-attend' ? 'See you there' : titles[status]
   const cutoff = formatPulseTime(gathering.opportunity.cutoffAt)
   return (
     <section className="dispatch-screen">
       <header>
         <StatusChip tone={status === 'locked' ? 'available' : undefined}>{status === 'locked' ? 'Locked · Simulated' : 'Simulated plan'}</StatusChip>
-        <h1>{titles[status]}</h1>
+        <h1>{heading}</h1>
         <p>{seed.minimum} minimum · {seed.capacity} maximum</p>
       </header>
       <motion.article
@@ -67,19 +77,38 @@ export function GatheringScreen() {
           </ul>
         </div>
         <p role="status">
-          {participantIds.length} confirmed{status !== 'locked' && ` · ${remaining} ${remaining === 1 ? 'place' : 'places'} open`}
+          {participantIds.length} confirmed{canLeave && status !== 'locked' && ` · ${remaining} ${remaining === 1 ? 'place' : 'places'} open`}
         </p>
         <p>{status === 'waiting' ? `At least ${seed.minimum} people must confirm by ${cutoff}.`
           : status === 'expired' ? 'The group stayed below its minimum. Your place was released.'
             : status === 'viable' ? `The minimum is reached. Optional spots can fill until ${cutoff}.`
-              : 'Everyone shown has confirmed.'}</p>
+              : status === 'cancelled' ? 'The confirmed meeting details are closed.'
+                : status === 'completed' ? 'The scheduled gathering window has ended.'
+                  : 'Everyone shown has confirmed.'}</p>
       </motion.article>
       {status === 'locked' && (
-        <article className="opportunity-card">
-          <h2>Meet here</h2>
-          <p>{formatPulseTime(gathering.opportunity.startsAt)} · {seed.venue}</p>
-          <p>{seed.address}<br />{seed.meetingPoint}</p>
-        </article>
+        <>
+          {changed && <article className="opportunity-card">
+            <h2>Plan changed</h2>
+            <p>The meeting instructions changed. The venue and time stayed the same.</p>
+            <Button variant="secondary" onClick={() => acknowledgeChange(id)}>Got it</Button>
+          </article>}
+          <article className="opportunity-card">
+            <h2>Meet here</h2>
+            <p>{formatPulseTime(gathering.opportunity.startsAt)} · {seed.venue}</p>
+            <p>{seed.address}<br />{state.meetingPoint}</p>
+          </article>
+          {gathering.attendance ? (
+            <article className="opportunity-card">
+              <h2>Attendance</h2>
+              <p role="status">{{ 'heading-out': 'On the way', late: 'Running late', arrived: 'Arrived', 'did-not-attend': 'Unable to attend' }[gathering.attendance]}</p>
+              <div className="pulse-actions">
+                <Button variant="secondary" disabled={gathering.attendance === 'arrived'} onClick={() => setAttendance(id, 'late')}>Running late</Button>
+                <Button disabled={gathering.attendance === 'arrived'} onClick={() => setAttendance(id, 'arrived')}>I’m here</Button>
+              </div>
+            </article>
+          ) : <Button onClick={() => setAttendance(id, 'heading-out')}>I’m heading out</Button>}
+        </>
       )}
       {status === 'viable' && (remaining > 0 || invite) && (
         <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => {
@@ -118,7 +147,23 @@ export function GatheringScreen() {
           </div>
         </BottomSheet>
       )}
-      <Link to="/" className="button button--secondary">Back to World</Link>
+      {canLeave && <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true })
+        setLeaveOpen(true)
+      }}>{status === 'locked' ? 'Unable to attend' : 'Leave before lock'}</Button>}
+      {leaveOpen && canLeave && (
+        <BottomSheet title="Leave this plan?" onClose={() => setLeaveOpen(false)}>
+          <p className="sheet-intro">Your place will be released and the confirmed meeting details will close.</p>
+          <div className="pulse-actions pulse-actions--confirmation">
+            <Button variant="secondary" onClick={() => setLeaveOpen(false)}>Keep plan</Button>
+            <Button onClick={() => {
+              leaveGathering(id)
+              setLeaveOpen(false)
+            }}>Leave plan</Button>
+          </div>
+        </BottomSheet>
+      )}
+      <Link to="/plans" className="button button--secondary">Back to Plans</Link>
     </section>
   )
 }

@@ -17,7 +17,7 @@ export function AppShell() {
       </main>
       <nav className="bottom-nav" aria-label="Main navigation">
         {tabs.map(({ path, label }) => (
-          <NavLink key={path} to={path} end>{label}</NavLink>
+          <NavLink key={path} to={path} end={path === '/'}>{label}</NavLink>
         ))}
       </nav>
     </div>

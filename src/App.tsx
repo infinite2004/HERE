@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { GatheringScreen } from './screens/Gathering'
 import { InvitationScreen } from './screens/Invitation'
+import { Plans } from './screens/Plans'
 import { World } from './screens/World'
 
 export function App() {
@@ -11,7 +12,7 @@ export function App() {
         <Route index element={<World />} />
         <Route path="invite/:gatheringId/:inviteId" element={<InvitationScreen />} />
         <Route path="plans/:id" element={<GatheringScreen />} />
-        <Route path="plans" element={<Placeholder title="Plans" />} />
+        <Route path="plans" element={<Plans />} />
         <Route path="orbit" element={<Placeholder title="Orbit" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

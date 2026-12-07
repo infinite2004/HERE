@@ -7,7 +7,13 @@ export type Gathering = {
   waitsForParticipants?: boolean
   staggeredParticipants?: boolean
   invitations?: NeedOneInvitation[]
+  attendance?: Attendance
+  cancellation?: 'left' | 'group'
+  changedAt?: number
+  acknowledgedChange?: number
 }
+
+export type Attendance = 'heading-out' | 'late' | 'arrived' | 'did-not-attend'
 
 export type NeedOneInvitation = {
   id: string
@@ -39,10 +45,13 @@ export function getGatheringState(gathering: Gathering, now: number) {
       && participantsAt(gathering, seed.participantIds, seed.capacity, claimedAt, time).length === seed.capacity)
   const participantIds = participantsAt(gathering, seed.participantIds, seed.capacity, claimedAt, filledAt ?? Math.min(now, cutoff))
   const viable = participantIds.length >= seed.minimum
-  const status: 'waiting' | 'viable' | 'locked' | 'expired' = filledAt !== undefined || now >= cutoff
+  const windowStatus: 'waiting' | 'viable' | 'locked' | 'expired' = filledAt !== undefined || now >= cutoff
     ? (viable ? 'locked' : 'expired')
     : (viable ? 'viable' : 'waiting')
-  return { seed, participantIds, status }
+  const status: typeof windowStatus | 'cancelled' | 'completed' = gathering.cancellation ? 'cancelled'
+    : windowStatus === 'locked' && now >= gathering.opportunity.endsAt ? 'completed' : windowStatus
+  const meetingPoint = gathering.changedAt !== undefined ? 'Meet just inside the main entrance.' : seed.meetingPoint
+  return { seed, participantIds, status, meetingPoint }
 }
 
 function participantsAt(
