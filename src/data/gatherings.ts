@@ -6,6 +6,20 @@ export type Gathering = {
   acceptedAt: number
   waitsForParticipants?: boolean
   staggeredParticipants?: boolean
+  invitations?: NeedOneInvitation[]
+}
+
+export type NeedOneInvitation = {
+  id: string
+  expiresAt: number
+  claimedAt?: number
+  revokedAt?: number
+}
+
+export function getInvitationStatus(invite: NeedOneInvitation, now: number) {
+  if (invite.claimedAt !== undefined) return 'claimed'
+  if (invite.revokedAt !== undefined) return 'revoked'
+  return now >= invite.expiresAt ? 'expired' : 'open'
 }
 
 export function getGatheringState(gathering: Gathering, now: number) {
@@ -20,9 +34,10 @@ export function getGatheringState(gathering: Gathering, now: number) {
       : seed.participantIds
     participantIds.push(...confirmed)
   }
-  if (gathering.staggeredParticipants && elapsed >= 90_000 && elapsed < 150_000 && participantIds.length < seed.capacity) {
+  if (gathering.staggeredParticipants && elapsed >= 90_000 && elapsed < 150_000 && participantIds.length + 1 < seed.capacity) {
     participantIds.push('nia')
   }
+  if (gathering.invitations?.some((invite) => invite.claimedAt !== undefined)) participantIds.push('eli')
   const viable = participantIds.length >= seed.minimum
   const cutoffReached = now >= gathering.opportunity.cutoffAt
   const status: 'waiting' | 'viable' | 'ready' | 'expired' = cutoffReached ? (viable ? 'ready' : 'expired') : (viable ? 'viable' : 'waiting')

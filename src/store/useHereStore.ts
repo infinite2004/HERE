@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { getOpportunityStatus, type Opportunity, type OpportunityDecision, type OpportunityScenario } from '../data/opportunities'
-import type { Gathering } from '../data/gatherings'
+import { getGatheringState, getInvitationStatus, type Gathering } from '../data/gatherings'
 import type { Intent } from '../data/world'
 import { defaultPulseTiming, getPulseStatus, isPulseTimingValid, makePulseEditDraft, type ActivePulse, type PulseAudience, type PulseEditDraft, type PulseTiming } from '../data/pulse'
 
@@ -30,6 +30,8 @@ type HereState = {
   togglePulsePaused: () => void
   endPulse: () => void
   decideOpportunity: (opportunity: Opportunity, decision: OpportunityDecision) => void
+  createInvitation: (gatheringId: string) => void
+  resolveInvitation: (gatheringId: string, inviteId: string, action: 'claim' | 'revoke') => void
 }
 
 export const useHereStore = create<HereState>()(persist(
@@ -136,6 +138,31 @@ export const useHereStore = create<HereState>()(persist(
           },
         }),
       })
+    },
+    createInvitation: (gatheringId) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering) return
+      const now = Date.now()
+      const state = getGatheringState(gathering, now)
+      if (state?.status !== 'viable' || state.participantIds.length >= state.seed.capacity) return
+      const existing = gathering.invitations ?? []
+      if (existing.some((invite) => ['open', 'claimed'].includes(getInvitationStatus(invite, now)))) return
+      const expiresAt = Math.min(gathering.opportunity.cutoffAt, now + 3 * 60_000)
+      const invitations = [...existing, { id: `${now}-${existing.length}`, expiresAt }]
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, invitations } } })
+    },
+    resolveInvitation: (gatheringId, inviteId, action) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      const invite = gathering?.invitations?.find(({ id }) => id === inviteId)
+      const now = Date.now()
+      if (!invite || getInvitationStatus(invite, now) !== 'open') return
+      const state = getGatheringState(gathering, now)
+      if (action === 'claim' && (state?.status !== 'viable' || state.participantIds.length >= state.seed.capacity)) return
+      const updated = { ...invite, ...(action === 'claim' ? { claimedAt: now } : { revokedAt: now }) }
+      const invitations = gathering.invitations?.map((entry) => entry.id === inviteId ? updated : entry)
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, invitations } } })
     },
   }),
   {

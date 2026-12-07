@@ -35,7 +35,7 @@
 
 - [x] Open a persisted Forming plan after acceptance and show waiting, minimum reached, and cutoff outcomes.
 - [x] Use per-activity minimum and maximum sizes and simulate timed arrivals and departures.
-- [ ] Implement optional Need One invitations and the approved share, claim, expiry, and revocation states.
+- [x] Create, copy, preview, claim, expire, and revoke one optional invitation in the local simulation.
 - [ ] Implement the Locked transition, confirmed logistics, and reduced-motion alternative.
 - [ ] Implement attendance, plan changes, and cancellation. Replace the Plans placeholder with state-driven plan views.
 

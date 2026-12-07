@@ -359,6 +359,15 @@ button:not(:disabled), a[href] { cursor: pointer; }
 }
 .opportunity-facts dt { font-size: 0.75rem; color: var(--color-secondary); }
 .opportunity-facts dd { margin: 0; overflow-wrap: anywhere; }
+.invite-link { display: grid; gap: 4px; }
+.invite-link input {
+  min-height: var(--target);
+  width: 100%;
+  min-width: 0;
+  padding-inline: 8px;
+  border: 1px solid var(--color-secondary);
+  border-radius: 8px;
+}
 .opportunity-review { display: grid; align-content: start; gap: 16px; }
 
 .trust-graph { display: grid; gap: 10px; }
