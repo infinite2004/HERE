@@ -5,21 +5,21 @@ import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
 import { getParticipantName } from '../data/gatherings'
 import { getPulseStatus } from '../data/pulse'
-import { getOpportunitySeed } from '../data/opportunities'
-import { formatSharedMoments } from '../data/orbit'
+import { formatSharedMoments, getSharedHistory } from '../data/orbit'
 import { worldPeople } from '../data/world'
-import { prototypeNow, useHereStore } from '../store/useHereStore'
+import { useClock } from '../components/ui/useClock'
+import { useHereStore } from '../store/useHereStore'
 
 export function Relationship() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const now = useClock()
   const { connections, gatherings, removeConnection, savePrivateReport, activePulse } = useHereStore()
   const [action, setAction] = useState<'remove' | 'block' | 'report' | null>(null)
   const [reason, setReason] = useState('Uncomfortable interaction')
   const [reported, setReported] = useState(false)
   const connection = connections[id]
-  const gathering = connection?.gatheringId ? gatherings[connection.gatheringId] : undefined
-  const seed = gathering && getOpportunitySeed(gathering.opportunity)
+  const { count, history } = connection ? getSharedHistory(connection, gatherings, now) : { count: 0, history: [] }
   const person = worldPeople.find((entry) => entry.id === id)
   const name = getParticipantName(id)
 
@@ -34,11 +34,15 @@ export function Relationship() {
             <p>A private record of moments you shared.</p>
           </header>
           <article className="opportunity-card">
-            <h2>{formatSharedMoments(connection.sharedMoments)}</h2>
+            <h2>{formatSharedMoments(count)}</h2>
             <p>{person?.relationship ?? 'Connected through a shared gathering'}</p>
-            {seed && gathering && <p>{seed.title} · {new Date(gathering.opportunity.startsAt).toLocaleDateString()}</p>}
+            {history.length > 0 && (
+              <ul className="attendance-list" aria-label="Recent shared gatherings">
+                {history.map((moment) => <li key={moment.id}>{moment.title} · {new Date(moment.startsAt).toLocaleDateString()}</li>)}
+              </ul>
+            )}
           </article>
-          {getPulseStatus(activePulse, prototypeNow()) === 'idle'
+          {getPulseStatus(activePulse, now) === 'idle'
             ? <Link to="/" state={{ preferredPerson: id }} className="button button--primary">Do something</Link>
             : <p>A Pulse is already set. Manage it in <Link to="/" className="relationship-back">World</Link>.</p>}
           <div className="relationship-controls">

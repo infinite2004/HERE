@@ -1,12 +1,18 @@
 import { Link } from 'react-router-dom'
 import { useHereStore } from '../store/useHereStore'
-import { formatSharedMoments } from '../data/orbit'
+import { formatSharedMoments, getSharedHistory } from '../data/orbit'
 import { getParticipantName } from '../data/gatherings'
+import { Button } from '../components/ui/Button'
+import { useClock } from '../components/ui/useClock'
 import { StatusChip } from '../components/ui/StatusChip'
 
 export function Orbit() {
-  const { orbitView, toggleOrbitView, connections } = useHereStore()
-  const mutual = Object.values(connections).filter(({ status }) => status === 'mutual')
+  const { orbitView, toggleOrbitView, connections, gatherings, withdrawConnectionRequest } = useHereStore()
+  const now = useClock()
+  const mutual = Object.values(connections).filter(({ status }) => status === 'mutual').map((connection) => ({
+    ...connection,
+    sharedMoments: getSharedHistory(connection, gatherings, now).count,
+  }))
   const pending = Object.values(connections).filter(({ status }) => status === 'pending')
   const nodes = mutual.map((connection, index) => {
     const angle = (2 * Math.PI * index) / mutual.length - Math.PI / 2
@@ -63,6 +69,9 @@ export function Orbit() {
               <li className="opportunity-card" key={personId}>
                 <h3>{getParticipantName(personId)}</h3>
                 <p>Waiting for simulated consent.</p>
+                <Button variant="secondary" onClick={() => withdrawConnectionRequest(personId)}>
+                  Withdraw request for {getParticipantName(personId)}
+                </Button>
               </li>
             ))}
           </ul>

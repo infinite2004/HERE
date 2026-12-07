@@ -14,6 +14,7 @@ type HereState = {
   blockedPeople: string[]
   privateReports: { personId: string; reason: string }[]
   requestConnection: (gatheringId: string, personId: string) => void
+  withdrawConnectionRequest: (personId: string) => void
   dismissConnectionSuggestion: (gatheringId: string, personId: string) => void
   reconcileConnections: (now: number) => void
   removeConnection: (personId: string, block?: boolean) => void
@@ -72,7 +73,7 @@ export const useHereStore = create<HereState>()(persist(
       const { blockedPeople, connections, gatherings } = get()
       const gathering = gatherings[gatheringId]
       const now = prototypeNow()
-      if (!gathering || blockedPeople.includes(personId) || connections[personId]) return
+      if (!gathering || blockedPeople.includes(personId) || connections[personId] || gathering.dismissedConnections?.includes(personId)) return
       if (getGatheringState(gathering, now)?.status !== 'completed') return
       if (gathering.feedback?.status !== 'saved' || !gathering.feedback.reconnectWith.includes(personId)) return
       set({
@@ -81,6 +82,19 @@ export const useHereStore = create<HereState>()(persist(
         } },
       })
       get().recordResearchEvent('connection_requested')
+    },
+    withdrawConnectionRequest: (personId) => {
+      const { connections } = get()
+      const connection = connections[personId]
+      if (connection?.status !== 'pending') return
+      if (isSimulatedConsentDue(connection, prototypeNow())) {
+        get().reconcileConnections(prototypeNow())
+        return
+      }
+
+      const next = { ...connections }
+      delete next[personId]
+      set({ connections: next })
     },
     dismissConnectionSuggestion: (gatheringId, personId) => {
       const { gatherings } = get()
