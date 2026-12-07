@@ -20,7 +20,7 @@
 
 - [x] Complete intent selection within the Pulse flow. Save changes as they happen and preserve the selection on Back, close, and reload.
 - [x] Add Now, Later today, and Tomorrow with a saved draft, keyboard-accessible duration, and validation for the next 24 hours.
-- [ ] Add supported audience choices and explain who can see the Pulse.
+- [x] Add Friends and Friends and friends of friends, persist the choice, and explain visibility.
 - [ ] Activate a local Pulse, show its remaining time in World, and reconcile expiry after reload or time away.
 - [ ] Add editing and explicit end confirmation, with draft recovery and the correct World state after expiry.
 

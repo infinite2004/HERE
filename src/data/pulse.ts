@@ -31,3 +31,10 @@ export function isPulseTimingValid(timing: PulseTiming, now: number) {
 }
 
 export const formatPulseTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format
+
+export type PulseAudience = 'friends' | 'friends-of-friends'
+
+export const pulseAudienceLabels: Record<PulseAudience, string> = {
+  friends: 'Friends',
+  'friends-of-friends': 'Friends and friends of friends',
+}

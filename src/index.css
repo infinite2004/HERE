@@ -404,6 +404,28 @@ button:not(:disabled), a[href] { cursor: pointer; }
 .pulse-window span { font-size: 0.875rem; color: var(--color-secondary); }
 .pulse-error { font-size: 0.875rem; color: var(--color-paper); }
 .pulse-actions { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+.pulse-audience { display: grid; align-content: start; gap: 14px; }
+.pulse-audience-rings { width: 140px; height: 100px; justify-self: center; }
+.pulse-audience-rings circle { fill: none; stroke: var(--color-secondary); }
+.pulse-audience-rings .pulse-ring--selected { stroke: var(--color-activation); }
+.pulse-audience-rings .pulse-ring--self { fill: var(--color-activation); stroke: none; }
+.pulse-audience-options { display: grid; gap: 8px; }
+.pulse-audience-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  min-height: var(--target);
+  border: 1px solid var(--color-secondary);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.pulse-audience-option:has(input:checked) { border-color: var(--color-activation); }
+.pulse-audience-option:has(input:focus-visible) { outline: 2px solid var(--color-activation); outline-offset: 3px; }
+.pulse-audience-option input { accent-color: var(--color-activation); }
+.pulse-audience-option span { display: grid; gap: 3px; font-size: 0.875rem; }
+.pulse-audience-option small { color: var(--color-secondary); }
 .sheet-action { margin-block-start: 8px; }
 
 @media (max-width: 340px) {
