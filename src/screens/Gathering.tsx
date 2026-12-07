@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Link, useParams } from 'react-router-dom'
 import { ConnectionSuggestions } from '../components/gathering/ConnectionSuggestions'
@@ -24,6 +24,8 @@ export function GatheringScreen() {
   const { id = '' } = useParams()
   const gathering = useHereStore((state) => state.gatherings[id])
   const now = useClock()
+  const recordResearchEvent = useHereStore((state) => state.recordResearchEvent)
+  const seenLocked = useRef(false)
   const reduceMotion = useReducedMotion()
   const setAttendance = useHereStore((state) => state.setAttendance)
   const leaveGathering = useHereStore((state) => state.leaveGathering)
@@ -35,6 +37,13 @@ export function GatheringScreen() {
   const [shareOpen, setShareOpen] = useState(false)
   const [copied, setCopied] = useState('')
   const state = gathering && getGatheringState(gathering, now)
+
+  useEffect(() => {
+    if (state?.status === 'locked' && !seenLocked.current) {
+      recordResearchEvent('locked_plan_seen')
+      seenLocked.current = true
+    }
+  }, [state?.status, recordResearchEvent])
 
   if (!gathering || !state) {
     return (

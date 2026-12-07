@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
 import { useClock } from '../components/ui/useClock'
 import { getGatheringState } from '../data/gatherings'
+import { downloadResearchEvents } from '../data/research'
 import type { OpportunityScenario } from '../data/opportunities'
 import { useHereStore } from '../store/useHereStore'
 
@@ -20,7 +21,7 @@ export function Researcher() {
   const now = useClock()
   const {
     opportunityScenario, setOpportunityScenario, startDemoOpportunity, advanceDemoClock,
-    simulateParticipantGroup, simulatePlanUpdate, resetDemo, gatherings,
+    simulateParticipantGroup, simulatePlanUpdate, resetDemo, gatherings, researchEvents, researchConsentStartedAt,
   } = useHereStore()
   const [resetOpen, setResetOpen] = useState(false)
 
@@ -76,6 +77,14 @@ export function Researcher() {
             </div>
           )
         })}
+      </section>
+      <section className="opportunity-card">
+        <h2>Usability test</h2>
+        <p>Start with the Friday evening prompt in the product spec. Observe first, then ask about availability, trust, Need One, Locked, and what keeping someone in Orbit means.</p>
+        <p>Participant consent is {researchConsentStartedAt === null ? 'off' : 'on'}. {researchEvents.length} anonymous events saved.</p>
+        <Button variant="secondary" disabled={!researchEvents.length} onClick={() => downloadResearchEvents(researchEvents)}>
+          Download anonymous events
+        </Button>
       </section>
       <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => {
         event.currentTarget.focus({ preventScroll: true })

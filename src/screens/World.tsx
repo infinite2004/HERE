@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { WorldConstellation } from '../components/constellation/WorldConstellation'
 import { OpportunityCard, OpportunityDetail } from '../components/opportunity/OpportunityCard'
@@ -17,7 +17,7 @@ export function World() {
   const { state: routeState } = useLocation()
   const preferred = typeof routeState?.preferredPerson === 'string' ? routeState.preferredPerson : undefined
   const { worldView, selectedPersonId, toggleWorldView, selectPerson, beginPulseEdit, togglePulsePaused, endPulse } = useHereStore()
-  const { opportunityScenario, opportunityDecisions, decideOpportunity, blockedPeople } = useHereStore()
+  const { opportunityScenario, opportunityDecisions, decideOpportunity, blockedPeople, recordResearchEvent } = useHereStore()
   const { pulse, now } = usePulseClock()
   const pulseStatus = getPulseStatus(pulse, now)
   const isLive = pulseStatus === 'live'
@@ -98,7 +98,11 @@ export function World() {
               </>
             )}
           </div>
-          {opportunity && <OpportunityCard opportunity={opportunity} onReview={() => setReview(opportunity)} />}
+          {opportunity && <OpportunityCard opportunity={opportunity} onReview={() => {
+            recordResearchEvent('opportunity_reviewed')
+            setReview(opportunity)
+          }} />}
+          <Link to="/research-privacy" className="research-privacy">Research privacy</Link>
         </div>
       </div>
       {review && (
@@ -120,6 +124,7 @@ export function World() {
         aria-haspopup="dialog"
         onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true })
+          recordResearchEvent('pulse_opened')
           setDialog('create')
         }}
       >

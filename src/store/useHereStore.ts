@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { getOpportunityStatus, type Opportunity, type OpportunityDecision, type OpportunityScenario } from '../data/opportunities'
 import { getGatheringState, getInvitationStatus, type Attendance, type Gathering, type GatheringFeedback } from '../data/gatherings'
 import { initialOrbit, isSimulatedConsentDue, type OrbitConnection } from '../data/orbit'
+import type { ResearchEvent, ResearchEventName } from '../data/research'
 import type { Intent } from '../data/world'
 import { defaultPulseTiming, getPulseStatus, isPulseTimingValid, makePulseEditDraft, type ActivePulse, type PulseAudience, type PulseEditDraft, type PulseTiming } from '../data/pulse'
 
@@ -25,6 +26,10 @@ type HereState = {
   editDraft: PulseEditDraft | null
   opportunityScenario: OpportunityScenario
   researchOffset: number
+  researchConsentStartedAt: number | null
+  researchEvents: ResearchEvent[]
+  setResearchConsent: (enabled: boolean) => void
+  recordResearchEvent: (name: ResearchEventName) => void
   setOpportunityScenario: (scenario: OpportunityScenario) => void
   startDemoOpportunity: () => void
   advanceDemoClock: (minutes: number) => void
@@ -75,6 +80,7 @@ export const useHereStore = create<HereState>()(persist(
           personId, gatheringId, status: 'pending', sharedMoments: 1, requestedAt: now,
         } },
       })
+      get().recordResearchEvent('connection_requested')
     },
     dismissConnectionSuggestion: (gatheringId, personId) => {
       const { gatherings } = get()
@@ -113,6 +119,18 @@ export const useHereStore = create<HereState>()(persist(
     editDraft: null,
     opportunityScenario: 'normal',
     researchOffset: 0,
+    researchConsentStartedAt: null,
+    researchEvents: [],
+    setResearchConsent: (enabled) => set((state) => ({
+      researchConsentStartedAt: enabled ? state.researchConsentStartedAt ?? Date.now() : null,
+      researchEvents: enabled ? state.researchEvents : [],
+    })),
+    recordResearchEvent: (name) => {
+      const { researchConsentStartedAt, researchEvents } = get()
+      if (researchConsentStartedAt === null) return
+      const elapsedSeconds = Math.max(0, Math.floor((Date.now() - researchConsentStartedAt) / 1000))
+      set({ researchEvents: [...researchEvents.slice(-499), { name, elapsedSeconds }] })
+    },
     setOpportunityScenario: (opportunityScenario) => set({ opportunityScenario }),
     startDemoOpportunity: () => {
       const startsAt = prototypeNow()
@@ -156,6 +174,7 @@ export const useHereStore = create<HereState>()(persist(
         activePulse: { intent: draftIntent, audience: draftAudience, preferredPerson, startsAt, endsAt: startsAt + draftTiming.duration * 60_000 },
         draftTiming: { ...draftTiming, start: 'now', scheduledAt: null },
       })
+      get().recordResearchEvent(draftTiming.start === 'now' ? 'pulse_activated' : 'pulse_scheduled')
       return true
     },
     reconcilePulse: (now) => {
@@ -229,6 +248,7 @@ export const useHereStore = create<HereState>()(persist(
           },
         }),
       })
+      get().recordResearchEvent(decision === 'accepted' ? 'opportunity_accepted' : 'opportunity_declined')
     },
     saveFeedback: (gatheringId, feedback) => {
       const { gatherings } = get()
@@ -246,6 +266,7 @@ export const useHereStore = create<HereState>()(persist(
         }
         : feedback
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, feedback: privateFeedback } } })
+      get().recordResearchEvent('feedback_completed')
     },
     setAttendance: (gatheringId, attendance) => {
       const { gatherings } = get()
@@ -289,6 +310,7 @@ export const useHereStore = create<HereState>()(persist(
       const expiresAt = Math.min(gathering.opportunity.cutoffAt, now + 3 * 60_000)
       const invitations = [...existing, { id: `${now}-${existing.length}`, expiresAt }]
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, invitations } } })
+      get().recordResearchEvent('invite_created')
     },
     resolveInvitation: (gatheringId, inviteId, action) => {
       const { gatherings } = get()
@@ -308,9 +330,11 @@ export const useHereStore = create<HereState>()(persist(
     partialize: ({
       worldView, orbitView, connections, blockedPeople, privateReports, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
       opportunityScenario, opportunityDecisions, gatherings, researchOffset,
+      researchConsentStartedAt, researchEvents,
     }) => ({
       worldView, orbitView, connections, blockedPeople, privateReports, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
       opportunityScenario, opportunityDecisions, gatherings, researchOffset,
+      researchConsentStartedAt, researchEvents,
     }),
   },
 ))

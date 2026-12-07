@@ -2,7 +2,7 @@
 
 HERE turns individual availability into shared real-world opportunities. The intended journey is World → Pulse → Opportunity → Commitment → Gathering → Relationship.
 
-World shows fictional availability in a constellation and list. Pulse supports local drafts, scheduling, audience controls, and a live countdown. Plans and Orbit are placeholders. The [development checklist](TODO.md) records what is implemented and what remains.
+The local prototype runs from World and Pulse through opportunities, gathering logistics, private feedback, and mutual Orbit connections. The [development checklist](TODO.md) records what is implemented and what remains.
 
 ## Run locally
 
@@ -26,10 +26,16 @@ Try selecting Maya or Jonah in World, switching to the list, and starting a Puls
 
 ## Pick up development
 
-1. Read [AGENTS.md](AGENTS.md) and check the [development checklist](TODO.md). Deterministic Opportunity matching is the next slice.
+1. Read [AGENTS.md](AGENTS.md) and check the [development checklist](TODO.md). The checklist tracks mobile QA and deployment.
 2. Get the approved Pen design and supporting specs from the project maintainer. Place `HERE_V0.2.3..pen` in `design/` and `HERE_V0_Pen_Design_Spec.md` and `HERE_Visual_System_Afterglow.md` in `docs/`. These files are shared separately. The prototype runs with the checked-in code and dependencies.
 3. Open the design in Pencil. Use the V0.2.3 implementation handoff for canonical tokens and screen contracts, V0.2.1 for interactions, and V0.2.2 for recovery states. Inspect the relevant numbered frame for visual reference.
 4. Implement and verify one vertical feature at a time. Include browser checks and update the checklist when the feature is ready.
+
+## Run a usability session
+
+Open `/research` for fictional scenario controls and a simulated clock. The participant can enable anonymous action timing via **Research privacy** in World. The researcher can download the log locally. Turning recording off clears it, and resetting the session clears all prototype data.
+
+Use sections 42–45 of the product spec for the Friday evening prompt, interview questions, and observation checklist. Give the prompt before explaining the interface. Note how long Pulse creation and commitment take, and ask the participant to explain the audience, trust path, optional invitation, and locked plan in their own words.
 
 | Path | What lives there |
 | --- | --- |

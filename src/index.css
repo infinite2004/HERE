@@ -303,6 +303,7 @@ button:not(:disabled), a[href] { cursor: pointer; }
 .world-pulse-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .world-pulse-actions > button { flex: 1 1 auto; padding-inline: 12px; }
 
+.research-privacy { align-self: start; display: inline-flex; align-items: center; min-height: var(--target); color: var(--color-secondary); font-size: 0.8125rem; text-decoration: underline; }
 .research-screen { max-width: 430px; margin-inline: auto; padding-block-start: max(28px, env(safe-area-inset-top)); }
 .dispatch-screen {
   display: grid;

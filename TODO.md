@@ -49,7 +49,7 @@
 ## 7. Research, testing, and deployment
 
 - [x] Add a separate researcher route for scenario selection, simulated opportunities and participants, time jumps, and reset.
-- [ ] Record anonymous usability events only with participant consent. Use the test scenarios and research questions in sections 42–45 of the product specification. See the [README](README.md#pick-up-development) for access.
+- [x] Record anonymous action names and elapsed time only after participant opt-in. Provide local export, revocation, and a test guide for sections 42–45.
 - [ ] Complete mobile and end-to-end QA. World passed Chromium and WebKit at 320, 390, and 430px. Verify on a physical iPhone and test the full journey, recovery states, keyboard flow, and large text as milestones land.
 - [ ] Deploy the prototype with client-side route fallback, then verify refresh and direct navigation on the hosted routes.
 
