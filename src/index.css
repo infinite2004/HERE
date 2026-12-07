@@ -596,3 +596,5 @@ button:not(:disabled), a[href] { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }
 }
+
+.attendance-list { display: grid; gap: 4px; color: var(--color-secondary); }

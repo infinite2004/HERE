@@ -13,7 +13,7 @@ export function InvitationScreen() {
   const now = useClock()
   const state = gathering && getGatheringState(gathering, now)
   const invite = gathering?.invitations?.find(({ id }) => id === inviteId)
-  const status = invite ? getInvitationStatus(invite, now) : 'missing'
+  const status = state?.status === 'cancelled' ? 'closed' : invite ? getInvitationStatus(invite, now) : 'missing'
   const canClaim = status === 'open' && state?.status === 'viable'
     && state.participantIds.length < state.seed.capacity
   const heading = {
@@ -22,6 +22,7 @@ export function InvitationScreen() {
     missing: 'Invitation unavailable',
     expired: 'This invitation expired',
     revoked: 'This invitation was revoked',
+    closed: 'The plan was cancelled',
   }[status]
 
   return (
@@ -31,7 +32,7 @@ export function InvitationScreen() {
         <h1>{heading}</h1>
         {status === 'missing' && <p>This prototype can only open invitation links stored on this device.</p>}
       </header>
-      {state && invite && gathering && (
+      {status !== 'closed' && state && invite && gathering && (
         <article className="opportunity-card">
           <h2>{state.seed.title}</h2>
           <p>{formatPulseTime(gathering.opportunity.startsAt)} · {state.seed.neighborhood} · {state.seed.cost}</p>

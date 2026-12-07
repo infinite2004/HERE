@@ -7,7 +7,7 @@ import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
 import { useClock } from '../components/ui/useClock'
-import { getGatheringState, getInvitationStatus, getParticipantName } from '../data/gatherings'
+import { getGatheringState, getInvitationStatus, getParticipantName, getSimulatedArrival } from '../data/gatherings'
 import { formatPulseTime } from '../data/pulse'
 import { useHereStore } from '../store/useHereStore'
 
@@ -34,6 +34,9 @@ export function GatheringScreen() {
   const [leaveOpen, setLeaveOpen] = useState(false)
   const createInvitation = useHereStore((state) => state.createInvitation)
   const resolveInvitation = useHereStore((state) => state.resolveInvitation)
+  const [etaOpen, setEtaOpen] = useState(false)
+  const [eta, setEta] = useState(5)
+  const [directionsOpen, setDirectionsOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
   const [copied, setCopied] = useState('')
   const state = gathering && getGatheringState(gathering, now)
@@ -109,18 +112,43 @@ export function GatheringScreen() {
             <h2>Meet here</h2>
             <p>{formatPulseTime(gathering.opportunity.startsAt)} · {seed.venue}</p>
             <p>{seed.address}<br />{state.meetingPoint}</p>
+            <Button variant="secondary" aria-expanded={directionsOpen} onClick={() => setDirectionsOpen(!directionsOpen)}>
+              {directionsOpen ? 'Hide directions' : 'Open directions'}
+            </Button>
+            {directionsOpen && <p>Simulated directions to {seed.venue}. Use the address above to find the public meeting point.</p>}
           </article>
           {gathering.attendance ? (
             <article className="opportunity-card">
               <h2>Attendance</h2>
-              <p role="status">{{ 'heading-out': 'On the way', late: 'Running late', arrived: 'Arrived', 'did-not-attend': 'Unable to attend' }[gathering.attendance]}</p>
+              <p role="status">
+                {{ 'heading-out': 'On the way', late: 'Running late', arrived: 'Arrived', 'did-not-attend': 'Unable to attend' }[gathering.attendance]}
+                {gathering.attendance === 'late' && gathering.lateMinutes && ` · ${gathering.lateMinutes} min`}
+              </p>
+              <ul className="attendance-list" aria-label="Simulated arrival status">
+                {participantIds.filter((id) => id !== 'you').map((id, index) => (
+                  <li key={id}>{getParticipantName(id)} · {getSimulatedArrival(index, gathering.opportunity.startsAt, now)}</li>
+                ))}
+              </ul>
               <div className="pulse-actions">
-                <Button variant="secondary" disabled={gathering.attendance === 'arrived'} onClick={() => setAttendance(id, 'late')}>Running late</Button>
+                <Button variant="secondary" disabled={gathering.attendance === 'arrived'} aria-haspopup="dialog" onClick={() => setEtaOpen(true)}>Running late</Button>
                 <Button disabled={gathering.attendance === 'arrived'} onClick={() => setAttendance(id, 'arrived')}>I’m here</Button>
               </div>
             </article>
           ) : <Button onClick={() => setAttendance(id, 'heading-out')}>I’m heading out</Button>}
         </>
+      )}
+      {etaOpen && status === 'locked' && (
+        <BottomSheet title="How late will you be?" onClose={() => setEtaOpen(false)}>
+          <p className="sheet-intro">Choose an estimate for this simulated group.</p>
+          <label className="invite-link" htmlFor="arrival-estimate">Estimated delay</label>
+          <select className="form-select" id="arrival-estimate" value={eta} onChange={(event) => setEta(Number(event.currentTarget.value))}>
+            {[5, 10, 15].map((minutes) => <option key={minutes} value={minutes}>{minutes} minutes</option>)}
+          </select>
+          <Button onClick={() => {
+            setAttendance(id, 'late', eta)
+            setEtaOpen(false)
+          }}>Save estimate</Button>
+        </BottomSheet>
       )}
       {status === 'viable' && (remaining > 0 || invite) && (
         <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => {
@@ -147,6 +175,7 @@ export function GatheringScreen() {
               <Link to={invitePath} className="button button--secondary">Preview as Eli</Link>
               <Button variant="secondary" onClick={() => resolveInvitation(id, invite.id, 'revoke')}>Revoke invite</Button>
             </>}
+            {inviteStatus === 'open' && status !== 'viable' && <p role="status">This spot is unavailable while the group is closed or below its minimum.</p>}
             {inviteStatus === 'claimed' && <p role="status">The spot was claimed by Eli through {getParticipantName(seed.participantIds[0])}.</p>}
             {inviteStatus === 'expired' && <p role="status">This invitation expired.</p>}
             {inviteStatus === 'revoked' && <p role="status">This invitation was revoked.</p>}

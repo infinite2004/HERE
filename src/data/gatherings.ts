@@ -6,8 +6,10 @@ export type Gathering = {
   acceptedAt: number
   waitsForParticipants?: boolean
   staggeredParticipants?: boolean
+  participantOverrides?: { at: number; waiting: boolean }[]
   invitations?: NeedOneInvitation[]
   attendance?: Attendance
+  lateMinutes?: number
   cancellation?: 'left' | 'group'
   changedAt?: number
   acknowledgedChange?: number
@@ -41,7 +43,7 @@ export function getGatheringState(gathering: Gathering, now: number) {
 
   const cutoff = gathering.opportunity.cutoffAt
   const claimedAt = gathering.invitations?.find((invite) => invite.claimedAt !== undefined)?.claimedAt
-  const checkpoints = [gathering.acceptedAt]
+  const checkpoints = [gathering.acceptedAt, ...(gathering.participantOverrides ?? []).map(({ at }) => at)]
   if (gathering.staggeredParticipants) {
     checkpoints.push(...seed.participantIds.map((_, index) => gathering.acceptedAt + (index + 1) * 30_000))
     checkpoints.push(gathering.acceptedAt + 90_000)
@@ -67,14 +69,15 @@ function participantsAt(
 ) {
   const participantIds = ['you']
   const elapsed = time - gathering.acceptedAt
-  if (!gathering.waitsForParticipants) {
-    const confirmed = gathering.staggeredParticipants
+  const override = gathering.participantOverrides?.filter(({ at }) => at <= time).slice(-1)[0]
+  if (!(override?.waiting ?? gathering.waitsForParticipants)) {
+    const confirmed = gathering.staggeredParticipants && !override
       ? seededIds.filter((_, index) => elapsed >= (index + 1) * 30_000)
       : seededIds
     participantIds.push(...confirmed)
   }
   if (claimedAt !== undefined && claimedAt <= time) participantIds.push('eli')
-  if (gathering.staggeredParticipants && elapsed >= 90_000 && elapsed < 150_000 && participantIds.length < capacity) {
+  if (gathering.staggeredParticipants && !override && elapsed >= 90_000 && elapsed < 150_000 && participantIds.length < capacity) {
     participantIds.push('nia')
   }
   return participantIds
@@ -85,4 +88,11 @@ export function getParticipantName(id: string) {
   if (id === 'nia') return 'Nia'
   if (id === 'eli') return 'Eli'
   return worldPeople.find((person) => person.id === id)?.name ?? 'Simulated participant'
+}
+
+export function getSimulatedArrival(index: number, startsAt: number, now: number) {
+  const arrival = startsAt + [0, 5, -1][index % 3] * 60_000
+  if (now >= arrival) return 'Arrived'
+  if (now >= startsAt) return 'Running late'
+  return 'On the way'
 }

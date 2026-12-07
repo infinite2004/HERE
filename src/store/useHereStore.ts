@@ -53,7 +53,7 @@ type HereState = {
   endPulse: () => void
   decideOpportunity: (opportunity: Opportunity, decision: OpportunityDecision) => void
   saveFeedback: (gatheringId: string, feedback: GatheringFeedback) => void
-  setAttendance: (gatheringId: string, attendance: Attendance) => void
+  setAttendance: (gatheringId: string, attendance: Attendance, lateMinutes?: number) => void
   leaveGathering: (gatheringId: string) => void
   acknowledgePlanChange: (gatheringId: string) => void
   simulatePlanUpdate: (gatheringId: string, update: 'change' | 'cancel') => void
@@ -144,10 +144,11 @@ export const useHereStore = create<HereState>()(persist(
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
       if (!gathering) return
-      const status = getGatheringState(gathering, prototypeNow())?.status
+      const now = prototypeNow()
+      const status = getGatheringState(gathering, now)?.status
       if (status === 'waiting' || status === 'viable') {
         set({ gatherings: { ...gatherings, [gatheringId]: {
-          ...gathering, waitsForParticipants: waiting, staggeredParticipants: false,
+          ...gathering, participantOverrides: [...(gathering.participantOverrides ?? []), { at: now, waiting }],
         } } })
       }
     },
@@ -268,11 +269,14 @@ export const useHereStore = create<HereState>()(persist(
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, feedback: privateFeedback } } })
       get().recordResearchEvent('feedback_completed')
     },
-    setAttendance: (gatheringId, attendance) => {
+    setAttendance: (gatheringId, attendance, lateMinutes) => {
       const { gatherings } = get()
       const gathering = gatherings[gatheringId]
       if (!gathering || getGatheringState(gathering, prototypeNow())?.status !== 'locked') return
-      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, attendance } } })
+      if (gathering.attendance === 'arrived') return
+      const eta = attendance === 'late' ? lateMinutes : undefined
+      if (eta !== undefined && ![5, 10, 15].includes(eta)) return
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, attendance, lateMinutes: eta } } })
     },
     leaveGathering: (gatheringId) => {
       const { gatherings } = get()
@@ -280,7 +284,10 @@ export const useHereStore = create<HereState>()(persist(
       if (!gathering) return
       const status = getGatheringState(gathering, prototypeNow())?.status
       if (status !== 'waiting' && status !== 'viable' && status !== 'locked') return
-      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, cancellation: 'left' } } })
+      const now = prototypeNow()
+      const invitations = gathering.invitations?.map((invite) =>
+        getInvitationStatus(invite, now) === 'open' ? { ...invite, revokedAt: now } : invite)
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, cancellation: 'left', invitations } } })
     },
     acknowledgePlanChange: (gatheringId) => {
       const { gatherings } = get()
