@@ -28,7 +28,7 @@
 
 - [x] Match deterministically against seeded participants, compatible intents, overlapping windows, and the chosen audience.
 - [x] Show a reviewable Opportunity card and details for activity, timing, public venue, cost, and capacity.
-- [ ] Build the trust graph and an equivalent readable list.
+- [x] Show the Opportunity trust path as a graph and as a readable relationship list.
 - [ ] Support acceptance and rejection, including repeated actions and the approved expired, full, and unavailable states.
 
 ## 5. Commitment and gathering

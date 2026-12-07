@@ -4,6 +4,7 @@ import { worldPeople } from '../../data/world'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Button } from '../ui/Button'
 import { StatusChip } from '../ui/StatusChip'
+import { TrustGraph } from './TrustGraph'
 
 export function OpportunityCard({ opportunity, onReview }: {
   opportunity: Opportunity
@@ -38,6 +39,7 @@ export function OpportunityDetail({ opportunity, onClose }: {
       <p className="sheet-intro">{seed.description}</p>
       <div className="opportunity-review">
         <OpportunityFacts opportunity={opportunity} seed={seed} />
+        <TrustGraph participantIds={seed.participantIds} />
         <p className="opportunity-deadline">
           Respond by {formatPulseTime(opportunity.respondBy)} · Group must reach its minimum by {formatPulseTime(opportunity.cutoffAt)}.
         </p>
