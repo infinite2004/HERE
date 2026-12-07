@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { getOpportunityStatus, type Opportunity, type OpportunityDecision, type OpportunityScenario } from '../data/opportunities'
-import { getGatheringState, getInvitationStatus, type Attendance, type Gathering } from '../data/gatherings'
+import { getGatheringState, getInvitationStatus, type Attendance, type Gathering, type GatheringFeedback } from '../data/gatherings'
 import type { Intent } from '../data/world'
 import { defaultPulseTiming, getPulseStatus, isPulseTimingValid, makePulseEditDraft, type ActivePulse, type PulseAudience, type PulseEditDraft, type PulseTiming } from '../data/pulse'
 
@@ -30,6 +30,7 @@ type HereState = {
   togglePulsePaused: () => void
   endPulse: () => void
   decideOpportunity: (opportunity: Opportunity, decision: OpportunityDecision) => void
+  saveFeedback: (gatheringId: string, feedback: GatheringFeedback) => void
   setAttendance: (gatheringId: string, attendance: Attendance) => void
   leaveGathering: (gatheringId: string) => void
   acknowledgePlanChange: (gatheringId: string) => void
@@ -142,6 +143,23 @@ export const useHereStore = create<HereState>()(persist(
           },
         }),
       })
+    },
+    saveFeedback: (gatheringId, feedback) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering || gathering.feedback) return
+      const state = getGatheringState(gathering, Date.now())
+      if (state?.status !== 'completed') return
+      const privateFeedback: GatheringFeedback = feedback.status === 'saved'
+        ? {
+          ...feedback,
+          again: feedback.attended === false ? undefined : feedback.again,
+          reconnectWith: feedback.attended === true
+            ? [...new Set(feedback.reconnectWith)].filter((id) => id !== 'you' && state.participantIds.includes(id))
+            : [],
+        }
+        : feedback
+      set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, feedback: privateFeedback } } })
     },
     setAttendance: (gatheringId, attendance) => {
       const { gatherings } = get()

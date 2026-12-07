@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Link, useParams } from 'react-router-dom'
+import { FeedbackSheet } from '../components/gathering/FeedbackSheet'
 import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
@@ -26,6 +27,7 @@ export function GatheringScreen() {
   const setAttendance = useHereStore((state) => state.setAttendance)
   const leaveGathering = useHereStore((state) => state.leaveGathering)
   const acknowledgeChange = useHereStore((state) => state.acknowledgePlanChange)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
   const createInvitation = useHereStore((state) => state.createInvitation)
   const resolveInvitation = useHereStore((state) => state.resolveInvitation)
@@ -146,6 +148,15 @@ export function GatheringScreen() {
             )}
           </div>
         </BottomSheet>
+      )}
+      {status === 'completed' && (gathering.feedback
+        ? <p role="status">{gathering.feedback.status === 'skipped' ? 'You skipped the check-in.' : 'Your check-in was saved privately.'}</p>
+        : <Button aria-haspopup="dialog" onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true })
+          setFeedbackOpen(true)
+        }}>Leave private feedback</Button>)}
+      {feedbackOpen && status === 'completed' && !gathering.feedback && (
+        <FeedbackSheet gatheringId={id} participantIds={participantIds} onClose={() => setFeedbackOpen(false)} />
       )}
       {canLeave && <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => {
         event.currentTarget.focus({ preventScroll: true })

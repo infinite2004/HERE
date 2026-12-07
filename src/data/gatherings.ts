@@ -11,9 +11,15 @@ export type Gathering = {
   cancellation?: 'left' | 'group'
   changedAt?: number
   acknowledgedChange?: number
+  feedback?: GatheringFeedback
 }
 
 export type Attendance = 'heading-out' | 'late' | 'arrived' | 'did-not-attend'
+
+export type GatherAgain = 'no' | 'maybe' | 'yes' | 'definitely'
+export type GatheringFeedback =
+  | { status: 'skipped' }
+  | { status: 'saved'; attended: boolean | null; again?: GatherAgain; reconnectWith: string[] }
 
 export type NeedOneInvitation = {
   id: string

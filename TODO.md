@@ -41,7 +41,7 @@
 
 ## 6. Relationships
 
-- [ ] Add optional, private post-gathering feedback, including skip and did-not-attend flows.
+- [x] Save optional private feedback after a gathering, with skip and did-not-attend paths.
 - [ ] Replace the Orbit placeholder with a view of mutual connections and a readable list.
 - [ ] Implement relationship details and approved relationship controls.
 - [ ] Simulate requests, pending states, and mutual confirmation with fictional participants.
