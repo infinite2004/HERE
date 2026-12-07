@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Coffee, Dices, Footprints, Hammer, Laptop, Music2, Soup } from 'lucide-react'
-import { intents, type Intent } from '../../data/world'
+import { isPulseTimingValid } from '../../data/pulse'
+import { PulseTimingFields } from './PulseTimingFields'
+import { intents } from '../../data/world'
 import { useHereStore } from '../../store/useHereStore'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Button } from '../ui/Button'
@@ -8,22 +10,29 @@ import { Button } from '../ui/Button'
 const icons = { Coffee, Dices, Footprints, Hammer, Laptop, Music2, Soup }
 
 export function PulseSheet({ onClose }: { onClose: () => void }) {
-  const draftIntent = useHereStore((state) => state.draftIntent)
+  const intent = useHereStore((state) => state.draftIntent)
+  const timing = useHereStore((state) => state.draftTiming)
+  const saveTiming = useHereStore((state) => state.saveDraftTiming)
+  const [error, setError] = useState('')
   const saveDraftIntent = useHereStore((state) => state.saveDraftIntent)
-  const [step, setStep] = useState<'intent' | 'timing'>('intent')
-  const intent: Intent | null = draftIntent
+  const [step, setStep] = useState<'intent' | 'timing' | 'audience'>('intent')
   const intentScroll = useRef(0)
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     if (dialog.current) dialog.current.scrollTop = step === 'intent' ? intentScroll.current : 0
   }, [step])
+  const title = {
+    intent: 'What feels good right now?',
+    timing: 'When should this begin?',
+    audience: 'Who can see your Pulse?',
+  }[step]
   const selected = intents.find(({ label }) => label === intent)
 
   return (
     <BottomSheet
       ref={dialog}
-      title={step === 'intent' ? 'What feels good right now?' : 'When should this begin?'}
+      title={title}
       onClose={onClose}
     >
       {step === 'intent' ? <>
@@ -64,9 +73,25 @@ export function PulseSheet({ onClose }: { onClose: () => void }) {
       >
         Continue
       </Button>
+      </> : step === 'timing' ? <>
+        <p className="sheet-intro">Set your live window. Your Pulse will end automatically.</p>
+        <PulseTimingFields timing={timing} error={error} onChange={(next) => {
+          saveTiming(next)
+          setError('')
+        }} />
+        <div className="pulse-actions">
+          <Button variant="secondary" onClick={() => setStep('intent')}>Back</Button>
+          <Button onClick={() => {
+            if (!isPulseTimingValid(timing, Date.now())) {
+              setError('Choose a future start within the next 24 hours.')
+              return
+            }
+            setStep('audience')
+          }}>Continue</Button>
+        </div>
       </> : <>
-        <p className="sheet-intro">Your {intent} intent is saved on this device. Timing controls are coming next.</p>
-        <Button variant="secondary" className="sheet-action" onClick={() => setStep('intent')}>Back</Button>
+        <p className="sheet-intro">Your intent and time window are saved on this device. Audience controls are coming next.</p>
+        <Button variant="secondary" className="sheet-action" onClick={() => setStep('timing')}>Back</Button>
       </>}
     </BottomSheet>
   )
