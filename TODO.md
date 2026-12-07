@@ -42,7 +42,7 @@
 ## 6. Relationships
 
 - [x] Save optional private feedback after a gathering, with skip and did-not-attend paths.
-- [ ] Replace the Orbit placeholder with a view of mutual connections and a readable list.
+- [x] Show mutual connections in Orbit, with a constellation and a persisted list alternative.
 - [ ] Implement relationship details and approved relationship controls.
 - [ ] Simulate requests, pending states, and mutual confirmation with fictional participants.
 

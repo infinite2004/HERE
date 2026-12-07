@@ -1,0 +1,55 @@
+import { useHereStore } from '../store/useHereStore'
+import { formatSharedMoments } from '../data/orbit'
+import { getParticipantName } from '../data/gatherings'
+import { StatusChip } from '../components/ui/StatusChip'
+
+export function Orbit() {
+  const { orbitView, toggleOrbitView, connections } = useHereStore()
+  const mutual = Object.values(connections).filter(({ status }) => status === 'mutual')
+  const nodes = mutual.map((connection, index) => {
+    const angle = (2 * Math.PI * index) / mutual.length - Math.PI / 2
+    return { ...connection, x: 50 + 34 * Math.cos(angle), y: 50 + 34 * Math.sin(angle) }
+  })
+
+  return (
+    <section className="dispatch-screen">
+      <header>
+        <StatusChip tone="relationship">Shared moments</StatusChip>
+        <h1>Orbit</h1>
+        <p>Connections appear here when both people agree.</p>
+      </header>
+      {!mutual.length ? <p>Your Orbit is quiet. Mutual connections will appear here.</p> : (
+        <>
+          <button className="view-toggle" type="button" onClick={toggleOrbitView}>
+            {orbitView === 'spatial' ? 'View as list' : 'View constellation'}
+          </button>
+          {orbitView === 'spatial' ? (
+            <div className="orbit-map" role="group" aria-label="Mutual connections">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <ellipse cx="50" cy="50" rx="34" ry="34" />
+                {nodes.map(({ personId, x, y }) => <line key={personId} x1="50" y1="50" x2={x} y2={y} />)}
+              </svg>
+              <span className="orbit-self">You</span>
+              {nodes.map(({ personId, sharedMoments, x, y }) => (
+                <span
+                  className="orbit-person"
+                  key={personId}
+                  style={{ left: `${x}%`, top: `${y}%` }}
+                >{getParticipantName(personId)}<span className="sr-only"> · {formatSharedMoments(sharedMoments)}</span></span>
+              ))}
+            </div>
+          ) : (
+            <ul className="plan-list" aria-label="Mutual connections">
+              {mutual.map(({ personId, sharedMoments }) => (
+                <li className="opportunity-card" key={personId}>
+                  <h3>{getParticipantName(personId)}</h3>
+                  <p>{formatSharedMoments(sharedMoments)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  )
+}

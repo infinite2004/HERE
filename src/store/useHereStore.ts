@@ -2,11 +2,14 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { getOpportunityStatus, type Opportunity, type OpportunityDecision, type OpportunityScenario } from '../data/opportunities'
 import { getGatheringState, getInvitationStatus, type Attendance, type Gathering, type GatheringFeedback } from '../data/gatherings'
+import { initialOrbit, type OrbitConnection } from '../data/orbit'
 import type { Intent } from '../data/world'
 import { defaultPulseTiming, getPulseStatus, isPulseTimingValid, makePulseEditDraft, type ActivePulse, type PulseAudience, type PulseEditDraft, type PulseTiming } from '../data/pulse'
 
 type HereState = {
   worldView: 'spatial' | 'list'
+  orbitView: 'spatial' | 'list'
+  connections: Record<string, OrbitConnection>
   selectedPersonId: string | null
   draftIntent: Intent | null
   draftTiming: PulseTiming
@@ -17,6 +20,7 @@ type HereState = {
   opportunityDecisions: Record<string, OpportunityDecision>
   gatherings: Record<string, Gathering>
   toggleWorldView: () => void
+  toggleOrbitView: () => void
   selectPerson: (id: string) => void
   saveDraftIntent: (intent: Intent) => void
   saveDraftTiming: (timing: PulseTiming) => void
@@ -42,6 +46,8 @@ type HereState = {
 export const useHereStore = create<HereState>()(persist(
   (set, get) => ({
     worldView: 'spatial',
+    orbitView: 'spatial',
+    connections: initialOrbit,
     selectedPersonId: null,
     draftIntent: null,
     draftTiming: defaultPulseTiming,
@@ -54,6 +60,7 @@ export const useHereStore = create<HereState>()(persist(
     toggleWorldView: () => set((state) => ({
       worldView: state.worldView === 'spatial' ? 'list' : 'spatial',
     })),
+    toggleOrbitView: () => set((state) => ({ orbitView: state.orbitView === 'spatial' ? 'list' : 'spatial' })),
     selectPerson: (id) => set((state) => ({
       selectedPersonId: state.selectedPersonId === id ? null : id,
     })),
@@ -220,10 +227,10 @@ export const useHereStore = create<HereState>()(persist(
   {
     name: 'here-world-v1',
     partialize: ({
-      worldView, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
+      worldView, orbitView, connections, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
       opportunityScenario, opportunityDecisions, gatherings,
     }) => ({
-      worldView, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
+      worldView, orbitView, connections, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
       opportunityScenario, opportunityDecisions, gatherings,
     }),
   },
