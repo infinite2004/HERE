@@ -3,18 +3,21 @@ import { WorldConstellation } from '../components/constellation/WorldConstellati
 import { PulseSheet } from '../components/pulse/PulseSheet'
 import { usePulseClock } from '../components/pulse/usePulseClock'
 import { formatPulseTime, getPulseMinutesRemaining, getPulseStatus, pulseAudienceLabels } from '../data/pulse'
+import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
 import { worldPeople } from '../data/world'
 import { useHereStore } from '../store/useHereStore'
 
 export function World() {
-  const { worldView, selectedPersonId, toggleWorldView, selectPerson } = useHereStore()
+  const { worldView, selectedPersonId, toggleWorldView, selectPerson, beginPulseEdit, togglePulsePaused, endPulse } = useHereStore()
   const { pulse, now } = usePulseClock()
   const pulseStatus = getPulseStatus(pulse, now)
   const isLive = pulseStatus === 'live'
-  const pulseLabel = pulseStatus === 'scheduled' ? 'Pulse scheduled' : 'Pulse live'
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const pulseLabels = { idle: 'Your Pulse is off.', live: 'Pulse live', scheduled: 'Pulse scheduled', paused: 'Pulse paused' }
+  const pulseLabel = pulseLabels[pulseStatus]
+  const [dialog, setDialog] = useState<'create' | 'edit' | 'end' | null>(null)
+  const closeDialog = () => setDialog(null)
   const selected = worldPeople.find((person) => person.id === selectedPersonId)
 
   return (
@@ -47,14 +50,14 @@ export function World() {
               view={worldView}
               selectedId={selectedPersonId}
               onSelect={selectPerson}
-              selfStatus={isLive && pulse ? `Live · ${pulse.intent}` : pulseStatus === 'scheduled' ? 'Scheduled' : 'Not open'}
+              selfStatus={isLive && pulse ? `Live · ${pulse.intent}` : pulseStatus === 'scheduled' ? 'Scheduled' : pulseStatus === 'paused' ? 'Paused' : 'Not open'}
               live={isLive}
             />
             <div className="world-headline">
               {pulse && pulseStatus !== 'idle' ? (
                 <>
                   <h2>{pulseLabel}</h2>
-                  <p>{pulse.intent} · {isLive ? `${getPulseMinutesRemaining(pulse, now)} min left` : `Starts at ${formatPulseTime(pulse.startsAt)}`} · {pulseAudienceLabels[pulse.audience]}</p>
+                  <p>{pulse.intent} · {pulseStatus !== 'scheduled' ? `${getPulseMinutesRemaining(pulse, now)} min left` : `Starts at ${formatPulseTime(pulse.startsAt)}`} · {pulseAudienceLabels[pulse.audience]}</p>
                 </>
               ) : (
                 <>
@@ -80,18 +83,57 @@ export function World() {
           </div>
         </div>
       </div>
-      <p className="sr-only" role="status">{pulseStatus === 'idle' ? 'Your Pulse is off.' : pulseLabel}</p>
-      {pulseStatus === 'idle' && <Button
+      <p className="sr-only" role="status">{pulseLabel}</p>
+      {pulseStatus === 'idle' ? <Button
         className="world-action"
         aria-haspopup="dialog"
         onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true })
-          setSheetOpen(true)
+          setDialog('create')
         }}
       >
         I'm open
-      </Button>}
-      {sheetOpen && pulseStatus === 'idle' && <PulseSheet onClose={() => setSheetOpen(false)} />}
+      </Button> : (
+        <div className="world-pulse-actions">
+          <Button
+            variant="secondary"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true })
+              if (beginPulseEdit()) setDialog('edit')
+            }}
+          >
+            {pulseStatus === 'scheduled' ? 'Edit schedule' : 'Edit Pulse'}
+          </Button>
+          {pulseStatus !== 'scheduled' && (
+            <Button variant="secondary" onClick={togglePulsePaused}>{isLive ? 'Pause' : 'Resume'}</Button>
+          )}
+          <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true })
+            setDialog('end')
+          }}>{pulseStatus === 'scheduled' ? 'Cancel scheduled Pulse' : 'End'}</Button>
+        </div>
+      )}
+      {dialog === 'create' && pulseStatus === 'idle' && <PulseSheet onClose={closeDialog} />}
+      {dialog === 'edit' && pulseStatus !== 'idle' && (
+        <PulseSheet editing originalStart={pulse?.startsAt} onClose={closeDialog} />
+      )}
+      {dialog === 'end' && pulseStatus !== 'idle' && (
+        <BottomSheet title={pulseStatus === 'scheduled' ? 'Cancel your scheduled Pulse?' : 'End your Pulse?'} onClose={closeDialog}>
+          <p className="sheet-intro">
+            {pulseStatus === 'scheduled'
+              ? 'This Pulse will no longer start at the scheduled time.'
+              : 'People will stop seeing your availability. Existing commitments stay in place.'}
+          </p>
+          <div className="pulse-actions pulse-actions--confirmation">
+            <Button variant="secondary" onClick={closeDialog}>Keep Pulse</Button>
+            <Button onClick={() => {
+              endPulse()
+              closeDialog()
+            }}>{pulseStatus === 'scheduled' ? 'Cancel Pulse' : 'End Pulse'}</Button>
+          </div>
+        </BottomSheet>
+      )}
     </section>
   )
 }

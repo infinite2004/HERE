@@ -303,7 +303,9 @@ button:not(:disabled), a[href] { cursor: pointer; }
     to { box-shadow: 0 0 16px 8px transparent; }
   }
 }
-.world-action { margin-inline: var(--gutter); }
+.world-action, .world-pulse-actions { margin-inline: var(--gutter); }
+.world-pulse-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.world-pulse-actions > button { flex: 1 1 auto; padding-inline: 12px; }
 
 .sheet-dialog {
   position: fixed;
@@ -438,6 +440,8 @@ button:not(:disabled), a[href] { cursor: pointer; }
 .pulse-audience-option input { accent-color: var(--color-activation); }
 .pulse-audience-option span { display: grid; gap: 3px; font-size: 0.875rem; }
 .pulse-audience-option small { color: var(--color-secondary); }
+.pulse-actions--single { grid-template-columns: minmax(0, 1fr); }
+.pulse-actions--confirmation { grid-row: -2; }
 .sheet-action { margin-block-start: 8px; }
 
 @media (max-width: 340px) {

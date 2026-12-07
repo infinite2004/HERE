@@ -7,14 +7,15 @@ const startOptions: { value: PulseStart; label: string }[] = [
   { value: 'tomorrow', label: 'Tomorrow' },
 ]
 
-export function PulseTimingFields({ timing, onChange, error }: {
+export function PulseTimingFields({ timing, onChange, error, originalStart }: {
   timing: PulseTiming
   onChange: (timing: PulseTiming) => void
   error: string
+  originalStart?: number
 }) {
   const [openedAt] = useState(Date.now)
   const valid = isPulseTimingValid(timing, openedAt)
-  const startsAt = timing.scheduledAt ?? openedAt
+  const startsAt = timing.scheduledAt ?? Math.min(originalStart ?? openedAt, openedAt)
   const endsAt = startsAt + timing.duration * 60_000
 
   return (
@@ -65,7 +66,7 @@ export function PulseTimingFields({ timing, onChange, error }: {
       </label>
       <p className="pulse-window" aria-live="polite">
         <strong>{timing.duration} minutes</strong>
-        {valid && <span>Starts {timing.start === 'now' ? 'now' : `at ${formatPulseTime(startsAt)}`} · Ends about {formatPulseTime(endsAt)}</span>}
+        {valid && <span>Starts {timing.start === 'now' && !originalStart ? 'now' : `at ${formatPulseTime(startsAt)}`} · Ends about {formatPulseTime(endsAt)}</span>}
       </p>
       {(error || !valid) && <p className="pulse-error" role="alert">{error || 'Choose a future start within the next 24 hours.'}</p>}
     </div>

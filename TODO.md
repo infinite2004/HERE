@@ -1,6 +1,6 @@
 # HERE V0.3 development checklist
 
-**Current milestone:** World and the application foundation are implemented. Start with Pulse. The current sheet saves one intent as a local draft, and World uses deterministic fictional signals.
+**Current milestone:** World and Pulse are implemented. Start with Opportunity matching. World uses deterministic fictional signals.
 
 ## 1. Application foundation
 
@@ -22,7 +22,7 @@
 - [x] Add Now, Later today, and Tomorrow with a saved draft, keyboard-accessible duration, and validation for the next 24 hours.
 - [x] Add Friends and Friends and friends of friends, persist the choice, and explain visibility.
 - [x] Start or schedule a local Pulse, show its remaining time in World, and reconcile start and expiry after reload or time away.
-- [ ] Add editing and explicit end confirmation, with draft recovery and the correct World state after expiry.
+- [x] Edit, discard, pause, resume, and explicitly end a Pulse. Recover edits after reload and carry them into a new draft if the current Pulse expires.
 
 ## 4. Opportunity
 
@@ -55,6 +55,6 @@
 
 ## Start here
 
-Open the approved design in Pencil and inspect **IMPLEMENTATION READY / HERE V0.2.3**, the **V0.2.1 Interaction Architecture**, and the relevant Pulse frames. Start from `src/components/pulse/PulseSheet.tsx` and `src/store/useHereStore.ts`. Keep the saved draft loadable when adding timing or audience fields. Verify forward and back navigation and reload before adding activation.
+Open the approved design in Pencil and inspect **IMPLEMENTATION READY / HERE V0.2.3**, the **V0.2.1 Interaction Architecture**, and the Opportunity and recovery frames. Start with deterministic matching from the active Pulse and seeded people. Verify audience, time, and intent before connecting acceptance to a commitment.
 
 For each feature, run `npm run lint` and `npm run build`. Exercise the feature in the browser at a reference and compact mobile width. Update this checklist with the completed behavior and any verification still pending.

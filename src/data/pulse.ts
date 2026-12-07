@@ -46,13 +46,35 @@ export type ActivePulse = {
   audience: PulseAudience
   startsAt: number
   endsAt: number
+  paused?: boolean
 }
 
 export function getPulseStatus(pulse: ActivePulse | null, now: number) {
   if (!pulse || pulse.endsAt <= now) return 'idle'
-  return pulse.startsAt > now ? 'scheduled' : 'live'
+  if (pulse.startsAt > now) return 'scheduled'
+  return pulse.paused ? 'paused' : 'live'
 }
 
 export function getPulseMinutesRemaining(pulse: ActivePulse, now: number) {
   return Math.max(0, Math.ceil((pulse.endsAt - now) / minute))
+}
+
+export type PulseEditDraft = {
+  intent: Intent
+  timing: PulseTiming
+  audience: PulseAudience
+}
+
+export function makePulseEditDraft(pulse: ActivePulse, now: number): PulseEditDraft {
+  const scheduled = pulse.startsAt > now
+  const sameDay = new Date(pulse.startsAt).toDateString() === new Date(now).toDateString()
+  return {
+    intent: pulse.intent,
+    timing: {
+      start: scheduled ? (sameDay ? 'later' : 'tomorrow') : 'now',
+      scheduledAt: scheduled ? pulse.startsAt : null,
+      duration: (pulse.endsAt - pulse.startsAt) / minute as PulseDuration,
+    },
+    audience: pulse.audience,
+  }
 }
