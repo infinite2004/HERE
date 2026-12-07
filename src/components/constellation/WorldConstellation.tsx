@@ -1,9 +1,10 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { worldPeople } from '../../data/world'
+import type { WorldPerson } from '../../data/world'
 import { PersonNode } from './PersonNode'
 
-export function WorldConstellation({ view, selectedId, onSelect, selfStatus, live, showForming }: {
+export function WorldConstellation({ view, people, selectedId, onSelect, selfStatus, live, showForming }: {
   view: 'spatial' | 'list'
+  people: WorldPerson[]
   selectedId: string | null
   onSelect: (id: string) => void
   selfStatus: string
@@ -29,7 +30,7 @@ export function WorldConstellation({ view, selectedId, onSelect, selfStatus, liv
           <path d="M102 187 176 220" className="constellation__edge constellation__edge--shared" />
         </svg>
       )}
-      {worldPeople.map((person) => (
+      {people.map((person) => (
         <PersonNode
           key={person.id}
           person={person}

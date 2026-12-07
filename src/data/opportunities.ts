@@ -59,14 +59,18 @@ export type Opportunity = {
   cutoffAt: number
 }
 
-export function findOpportunity(pulse: ActivePulse | null, now: number): Opportunity | null {
+export function findOpportunity(pulse: ActivePulse | null, now: number, blockedPeople: readonly string[] = []): Opportunity | null {
   if (!pulse || getPulseStatus(pulse, now) !== 'live') return null
 
   const startsAt = pulse.startsAt + 15 * minute
   const respondBy = pulse.startsAt + 11 * minute
   if (now >= respondBy) return null
 
-  for (const seed of opportunitySeeds) {
+  const seeds = pulse.preferredPerson ? [...opportunitySeeds].sort((first, second) =>
+    Number(second.participantIds.includes(pulse.preferredPerson ?? '')) - Number(first.participantIds.includes(pulse.preferredPerson ?? '')),
+  ) : opportunitySeeds
+  for (const seed of seeds) {
+    if (seed.participantIds.some((id) => blockedPeople.includes(id))) continue
     if (pulse.intent !== 'Anything' && pulse.intent !== seed.intent) continue
     const people = seed.participantIds.map((id) => worldPeople.find((person) => person.id === id))
     if (!people.every((person) => person?.matchingIntents.includes(seed.intent)
@@ -99,10 +103,11 @@ export function getOpportunityStatus(
   now: number,
   scenario: OpportunityScenario,
   decision?: OpportunityDecision,
+  blockedPeople: readonly string[] = [],
 ): OpportunityStatus {
   if (decision) return decision
   if (opportunity.respondBy <= now) return 'expired'
-  if (scenario === 'withdrawn' || findOpportunity(pulse, now)?.id !== opportunity.id) return 'unavailable'
+  if (scenario === 'withdrawn' || findOpportunity(pulse, now, blockedPeople)?.id !== opportunity.id) return 'unavailable'
   if (scenario === 'full') return 'full'
   return 'available'
 }

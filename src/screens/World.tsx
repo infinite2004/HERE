@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { WorldConstellation } from '../components/constellation/WorldConstellation'
 import { OpportunityCard, OpportunityDetail } from '../components/opportunity/OpportunityCard'
@@ -14,19 +14,25 @@ import { useHereStore } from '../store/useHereStore'
 
 export function World() {
   const navigate = useNavigate()
+  const { state: routeState } = useLocation()
+  const preferred = typeof routeState?.preferredPerson === 'string' ? routeState.preferredPerson : undefined
   const { worldView, selectedPersonId, toggleWorldView, selectPerson, beginPulseEdit, togglePulsePaused, endPulse } = useHereStore()
-  const { opportunityScenario, opportunityDecisions, decideOpportunity } = useHereStore()
+  const { opportunityScenario, opportunityDecisions, decideOpportunity, blockedPeople } = useHereStore()
   const { pulse, now } = usePulseClock()
   const pulseStatus = getPulseStatus(pulse, now)
   const isLive = pulseStatus === 'live'
-  const match = findOpportunity(pulse, now)
+  const match = findOpportunity(pulse, now, blockedPeople)
   const opportunity = match && !opportunityDecisions[match.id] ? match : null
   const [review, setReview] = useState<Opportunity | null>(null)
   const pulseLabels = { idle: 'Your Pulse is off.', live: 'Pulse live', scheduled: 'Pulse scheduled', paused: 'Pulse paused' }
   const pulseLabel = pulseLabels[pulseStatus]
-  const [dialog, setDialog] = useState<'create' | 'edit' | 'end' | null>(null)
-  const closeDialog = () => setDialog(null)
-  const selected = worldPeople.find((person) => person.id === selectedPersonId)
+  const [dialog, setDialog] = useState<'create' | 'edit' | 'end' | null>(() => preferred && pulseStatus === 'idle' ? 'create' : null)
+  const closeDialog = () => {
+    setDialog(null)
+    if (preferred) navigate('/', { replace: true })
+  }
+  const visiblePeople = worldPeople.filter((person) => !blockedPeople.includes(person.id))
+  const selected = visiblePeople.find((person) => person.id === selectedPersonId)
 
   return (
     <section className="world">
@@ -56,6 +62,7 @@ export function World() {
             </p>
             <WorldConstellation
               view={worldView}
+              people={visiblePeople}
               selectedId={selectedPersonId}
               onSelect={selectPerson}
               selfStatus={isLive && pulse ? `Live · ${pulse.intent}` : pulseStatus === 'scheduled' ? 'Scheduled' : pulseStatus === 'paused' ? 'Paused' : 'Not open'}
@@ -71,7 +78,7 @@ export function World() {
               ) : (
                 <>
                   <h2>Open a door</h2>
-                  <p>{worldPeople.length} people are open · 1 quiet opportunity forming</p>
+                  <p>{visiblePeople.length} people are open · 1 quiet opportunity forming</p>
                 </>
               )}
             </div>
@@ -97,7 +104,7 @@ export function World() {
       {review && (
         <OpportunityDetail
           opportunity={review}
-          status={getOpportunityStatus(review, pulse, now, opportunityScenario, opportunityDecisions[review.id])}
+          status={getOpportunityStatus(review, pulse, now, opportunityScenario, opportunityDecisions[review.id], blockedPeople)}
           onDecide={(decision) => {
             decideOpportunity(review, decision)
             if (decision === 'accepted' && useHereStore.getState().gatherings[review.id]) {
@@ -138,7 +145,7 @@ export function World() {
           }}>{pulseStatus === 'scheduled' ? 'Cancel scheduled Pulse' : 'End'}</Button>
         </div>
       )}
-      {dialog === 'create' && pulseStatus === 'idle' && <PulseSheet onClose={closeDialog} />}
+      {dialog === 'create' && pulseStatus === 'idle' && <PulseSheet preferredPerson={preferred} onClose={closeDialog} />}
       {dialog === 'edit' && pulseStatus !== 'idle' && (
         <PulseSheet editing originalStart={pulse?.startsAt} onClose={closeDialog} />
       )}

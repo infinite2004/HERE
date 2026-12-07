@@ -2,6 +2,7 @@ export type OrbitConnection = {
   personId: string
   status: 'mutual'
   sharedMoments: number
+  gatheringId?: string
 }
 
 export const initialOrbit: Record<string, OrbitConnection> = {

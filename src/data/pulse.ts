@@ -47,6 +47,7 @@ export type ActivePulse = {
   startsAt: number
   endsAt: number
   paused?: boolean
+  preferredPerson?: string
 }
 
 export function getPulseStatus(pulse: ActivePulse | null, now: number) {

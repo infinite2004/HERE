@@ -10,6 +10,10 @@ type HereState = {
   worldView: 'spatial' | 'list'
   orbitView: 'spatial' | 'list'
   connections: Record<string, OrbitConnection>
+  blockedPeople: string[]
+  privateReports: { personId: string; reason: string }[]
+  removeConnection: (personId: string, block?: boolean) => void
+  savePrivateReport: (personId: string, reason: string) => void
   selectedPersonId: string | null
   draftIntent: Intent | null
   draftTiming: PulseTiming
@@ -25,7 +29,7 @@ type HereState = {
   saveDraftIntent: (intent: Intent) => void
   saveDraftTiming: (timing: PulseTiming) => void
   saveDraftAudience: (audience: PulseAudience) => void
-  activatePulse: () => boolean
+  activatePulse: (preferredPerson?: string) => boolean
   reconcilePulse: (now: number) => void
   beginPulseEdit: () => boolean
   changePulseEdit: (changes: Partial<PulseEditDraft>) => void
@@ -48,6 +52,19 @@ export const useHereStore = create<HereState>()(persist(
     worldView: 'spatial',
     orbitView: 'spatial',
     connections: initialOrbit,
+    blockedPeople: [],
+    privateReports: [],
+    removeConnection: (personId, block) => {
+      const { connections, blockedPeople } = get()
+      if (!connections[personId]) return
+      const next = { ...connections }
+      delete next[personId]
+      set({ connections: next, ...(block && { blockedPeople: [...new Set([...blockedPeople, personId])] }) })
+    },
+    savePrivateReport: (personId, reason) => {
+      const { connections, privateReports } = get()
+      if (connections[personId]) set({ privateReports: [...privateReports, { personId, reason }] })
+    },
     selectedPersonId: null,
     draftIntent: null,
     draftTiming: defaultPulseTiming,
@@ -67,14 +84,14 @@ export const useHereStore = create<HereState>()(persist(
     saveDraftIntent: (draftIntent) => set({ draftIntent }),
     saveDraftTiming: (draftTiming) => set({ draftTiming }),
     saveDraftAudience: (draftAudience) => set({ draftAudience }),
-    activatePulse: () => {
+    activatePulse: (preferredPerson) => {
       const { draftIntent, draftTiming, draftAudience, activePulse } = get()
       const now = Date.now()
       if (!draftIntent || !isPulseTimingValid(draftTiming, now) || getPulseStatus(activePulse, now) !== 'idle') return false
 
       const startsAt = draftTiming.start === 'now' ? now : (draftTiming.scheduledAt ?? now)
       set({
-        activePulse: { intent: draftIntent, audience: draftAudience, startsAt, endsAt: startsAt + draftTiming.duration * 60_000 },
+        activePulse: { intent: draftIntent, audience: draftAudience, preferredPerson, startsAt, endsAt: startsAt + draftTiming.duration * 60_000 },
         draftTiming: { ...draftTiming, start: 'now', scheduledAt: null },
       })
       return true
@@ -116,7 +133,7 @@ export const useHereStore = create<HereState>()(persist(
       const endsAt = startsAt + timing.duration * 60_000
       if (endsAt <= now) return false
       set({
-        activePulse: { intent, audience, startsAt, endsAt, paused: startsAt <= now && activePulse.paused },
+        activePulse: { ...activePulse, intent, audience, startsAt, endsAt, paused: startsAt <= now && activePulse.paused },
         editDraft: null,
         draftIntent: intent,
         draftTiming: { ...timing, start: 'now', scheduledAt: null },
@@ -133,9 +150,9 @@ export const useHereStore = create<HereState>()(persist(
     },
     endPulse: () => set({ activePulse: null, editDraft: null }),
     decideOpportunity: (opportunity, decision) => {
-      const { activePulse, opportunityDecisions, opportunityScenario, gatherings } = get()
+      const { activePulse, opportunityDecisions, opportunityScenario, gatherings, blockedPeople } = get()
       const now = Date.now()
-      const status = getOpportunityStatus(opportunity, activePulse, now, opportunityScenario, opportunityDecisions[opportunity.id])
+      const status = getOpportunityStatus(opportunity, activePulse, now, opportunityScenario, opportunityDecisions[opportunity.id], blockedPeople)
       if (status !== 'available') return
       set({
         opportunityDecisions: { ...opportunityDecisions, [opportunity.id]: decision },
@@ -227,10 +244,10 @@ export const useHereStore = create<HereState>()(persist(
   {
     name: 'here-world-v1',
     partialize: ({
-      worldView, orbitView, connections, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
+      worldView, orbitView, connections, blockedPeople, privateReports, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
       opportunityScenario, opportunityDecisions, gatherings,
     }) => ({
-      worldView, orbitView, connections, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
+      worldView, orbitView, connections, blockedPeople, privateReports, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
       opportunityScenario, opportunityDecisions, gatherings,
     }),
   },

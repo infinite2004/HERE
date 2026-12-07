@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useHereStore } from '../store/useHereStore'
 import { formatSharedMoments } from '../data/orbit'
 import { getParticipantName } from '../data/gatherings'
@@ -31,19 +32,22 @@ export function Orbit() {
               </svg>
               <span className="orbit-self">You</span>
               {nodes.map(({ personId, sharedMoments, x, y }) => (
-                <span
+                <Link
+                  to={`/orbit/${encodeURIComponent(personId)}`}
                   className="orbit-person"
                   key={personId}
                   style={{ left: `${x}%`, top: `${y}%` }}
-                >{getParticipantName(personId)}<span className="sr-only"> · {formatSharedMoments(sharedMoments)}</span></span>
+                >{getParticipantName(personId)}<span className="sr-only"> · {formatSharedMoments(sharedMoments)}</span></Link>
               ))}
             </div>
           ) : (
             <ul className="plan-list" aria-label="Mutual connections">
               {mutual.map(({ personId, sharedMoments }) => (
-                <li className="opportunity-card" key={personId}>
-                  <h3>{getParticipantName(personId)}</h3>
-                  <p>{formatSharedMoments(sharedMoments)}</p>
+                <li key={personId}>
+                  <Link className="opportunity-card" to={`/orbit/${encodeURIComponent(personId)}`}>
+                    <h3>{getParticipantName(personId)}</h3>
+                    <p>{formatSharedMoments(sharedMoments)}</p>
+                  </Link>
                 </li>
               ))}
             </ul>

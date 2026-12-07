@@ -43,7 +43,7 @@
 
 - [x] Save optional private feedback after a gathering, with skip and did-not-attend paths.
 - [x] Show mutual connections in Orbit, with a constellation and a persisted list alternative.
-- [ ] Implement relationship details and approved relationship controls.
+- [x] Show relationship history and support starting a Pulse, disconnecting, blocking, and saving a private concern.
 - [ ] Simulate requests, pending states, and mutual confirmation with fictional participants.
 
 ## 7. Research, testing, and deployment

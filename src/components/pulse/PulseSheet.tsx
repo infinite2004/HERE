@@ -3,6 +3,7 @@ import { Coffee, Dices, Footprints, Hammer, Laptop, Music2, Soup } from 'lucide-
 import { isPulseTimingValid } from '../../data/pulse'
 import { PulseAudienceFields } from './PulseAudienceFields'
 import { PulseTimingFields } from './PulseTimingFields'
+import { getParticipantName } from '../../data/gatherings'
 import { intents } from '../../data/world'
 import { useHereStore } from '../../store/useHereStore'
 import { BottomSheet } from '../ui/BottomSheet'
@@ -10,10 +11,11 @@ import { Button } from '../ui/Button'
 
 const icons = { Coffee, Dices, Footprints, Hammer, Laptop, Music2, Soup }
 
-export function PulseSheet({ onClose, editing = false, originalStart }: {
+export function PulseSheet({ onClose, editing = false, originalStart, preferredPerson }: {
   onClose: () => void
   editing?: boolean
   originalStart?: number
+  preferredPerson?: string
 }) {
   const editDraft = useHereStore((state) => editing ? state.editDraft : null)
   const changeEdit = useHereStore((state) => state.changePulseEdit)
@@ -57,7 +59,8 @@ export function PulseSheet({ onClose, editing = false, originalStart }: {
       {step === 'intent' ? <>
         <p className="sheet-intro">{editing
           ? 'Your current Pulse stays in effect while you edit.'
-          : 'Choose one temporary intent. You can change it before going live.'}</p>
+          : preferredPerson ? `Looking for a chance to meet ${getParticipantName(preferredPerson)}.`
+            : 'Choose one temporary intent. You can change it before going live.'}</p>
         <fieldset className="intent-grid">
           <legend className="sr-only">Pulse intent</legend>
           {intents.map(({ label, description, icon }) => {
@@ -114,7 +117,7 @@ export function PulseSheet({ onClose, editing = false, originalStart }: {
         <div className="pulse-actions">
           <Button variant="secondary" onClick={() => goTo('timing')}>Back</Button>
           <Button onClick={() => {
-            if (editing ? saveEdit() : activatePulse()) onClose()
+            if (editing ? saveEdit() : activatePulse(preferredPerson)) onClose()
             else {
               setError('Choose a live window that ends in the future, then try again.')
               goTo('timing')
