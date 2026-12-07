@@ -95,6 +95,7 @@ export const useHereStore = create<HereState>()(persist(
       const next = { ...connections }
       delete next[personId]
       set({ connections: next })
+      get().recordResearchEvent('connection_withdrawn')
     },
     dismissConnectionSuggestion: (gatheringId, personId) => {
       const { gatherings } = get()
@@ -290,7 +291,9 @@ export const useHereStore = create<HereState>()(persist(
       if (gathering.attendance === 'arrived') return
       const eta = attendance === 'late' ? lateMinutes : undefined
       if (eta !== undefined && ![5, 10, 15].includes(eta)) return
+      if (gathering.attendance === attendance && gathering.lateMinutes === eta) return
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, attendance, lateMinutes: eta } } })
+      get().recordResearchEvent('attendance_updated')
     },
     leaveGathering: (gatheringId) => {
       const { gatherings } = get()
@@ -302,6 +305,7 @@ export const useHereStore = create<HereState>()(persist(
       const invitations = gathering.invitations?.map((invite) =>
         getInvitationStatus(invite, now) === 'open' ? { ...invite, revokedAt: now } : invite)
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, cancellation: 'left', invitations } } })
+      get().recordResearchEvent('plan_left')
     },
     acknowledgePlanChange: (gatheringId) => {
       const { gatherings } = get()
@@ -344,6 +348,7 @@ export const useHereStore = create<HereState>()(persist(
       const updated = { ...invite, ...(action === 'claim' ? { claimedAt: now } : { revokedAt: now }) }
       const invitations = gathering.invitations?.map((entry) => entry.id === inviteId ? updated : entry)
       set({ gatherings: { ...gatherings, [gatheringId]: { ...gathering, invitations } } })
+      if (action === 'claim') get().recordResearchEvent('invite_claimed')
     },
   }),
   {
