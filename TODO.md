@@ -18,7 +18,7 @@
 
 ## 3. Pulse
 
-- [ ] Complete intent selection within the Pulse flow. The existing radio tiles and persisted intent draft cover the first step.
+- [x] Complete intent selection within the Pulse flow. Save changes as they happen and preserve the selection on Back, close, and reload.
 - [ ] Add start timing and duration. Preserve the draft when moving between steps and validate the window against the Pen handoff.
 - [ ] Add supported audience choices and explain who can see the Pulse.
 - [ ] Activate a local Pulse, show its remaining time in World, and reconcile expiry after reload or time away.

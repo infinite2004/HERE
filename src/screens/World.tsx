@@ -9,7 +9,6 @@ import { useHereStore } from '../store/useHereStore'
 export function World() {
   const { worldView, selectedPersonId, toggleWorldView, selectPerson } = useHereStore()
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [announcement, setAnnouncement] = useState('')
   const selected = worldPeople.find((person) => person.id === selectedPersonId)
 
   return (
@@ -65,22 +64,12 @@ export function World() {
         aria-haspopup="dialog"
         onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true })
-          setAnnouncement('')
           setSheetOpen(true)
         }}
       >
         I'm open
       </Button>
-      <p className="sr-only" role="status">{announcement}</p>
-      {sheetOpen && (
-        <PulseSheet
-          onClose={() => setSheetOpen(false)}
-          onSave={() => {
-            setSheetOpen(false)
-            setAnnouncement('Pulse draft saved.')
-          }}
-        />
-      )}
+      {sheetOpen && <PulseSheet onClose={() => setSheetOpen(false)} />}
     </section>
   )
 }

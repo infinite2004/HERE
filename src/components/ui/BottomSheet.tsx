@@ -1,15 +1,17 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { X } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 
-export function BottomSheet({ title, onClose, children }: {
+export function BottomSheet({ title, onClose, children, ref }: {
   title: string
   onClose: () => void
   children: ReactNode
+  ref?: RefObject<HTMLDialogElement | null>
 }) {
   const titleId = useId()
   const reducedMotion = useReducedMotion()
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const internalRef = useRef<HTMLDialogElement>(null)
+  const dialogRef = ref ?? internalRef
   const titleRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -17,7 +19,6 @@ export function BottomSheet({ title, onClose, children }: {
     if (!dialog) return
     const previouslyFocused = document.activeElement
     dialog.showModal()
-    titleRef.current?.focus()
 
     return () => {
       dialog.close()
@@ -25,7 +26,11 @@ export function BottomSheet({ title, onClose, children }: {
         previouslyFocused.focus()
       }
     }
-  }, [])
+  }, [dialogRef])
+
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true })
+  }, [title])
 
   return (
     <dialog
