@@ -1,6 +1,6 @@
 # HERE V0.3 development checklist
 
-**Current milestone:** World, Pulse, and Opportunity are implemented. Continue with Forming and gathering logistics.
+**Current milestone:** The participant journey runs from World through mutual Orbit. Continue with researcher controls, QA, and deployment.
 
 ## 1. Application foundation
 
@@ -44,7 +44,7 @@
 - [x] Save optional private feedback after a gathering, with skip and did-not-attend paths.
 - [x] Show mutual connections in Orbit, with a constellation and a persisted list alternative.
 - [x] Show relationship history and support starting a Pulse, disconnecting, blocking, and saving a private concern.
-- [ ] Simulate requests, pending states, and mutual confirmation with fictional participants.
+- [x] Require an explicit request after private feedback and show pending or mutual state after fictional consent.
 
 ## 7. Research, testing, and deployment
 

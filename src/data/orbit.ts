@@ -1,8 +1,9 @@
 export type OrbitConnection = {
   personId: string
-  status: 'mutual'
+  status: 'mutual' | 'pending'
   sharedMoments: number
   gatheringId?: string
+  requestedAt?: number
 }
 
 export const initialOrbit: Record<string, OrbitConnection> = {
@@ -12,4 +13,9 @@ export const initialOrbit: Record<string, OrbitConnection> = {
 
 export function formatSharedMoments(count: number) {
   return `${count} shared ${count === 1 ? 'moment' : 'moments'}`
+}
+
+export function isSimulatedConsentDue(connection: OrbitConnection, now: number) {
+  return connection.status === 'pending' && connection.requestedAt !== undefined
+    && ['jonah', 'eli'].includes(connection.personId) && now >= connection.requestedAt + 60_000
 }

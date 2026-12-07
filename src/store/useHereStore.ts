@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { getOpportunityStatus, type Opportunity, type OpportunityDecision, type OpportunityScenario } from '../data/opportunities'
 import { getGatheringState, getInvitationStatus, type Attendance, type Gathering, type GatheringFeedback } from '../data/gatherings'
-import { initialOrbit, type OrbitConnection } from '../data/orbit'
+import { initialOrbit, isSimulatedConsentDue, type OrbitConnection } from '../data/orbit'
 import type { Intent } from '../data/world'
 import { defaultPulseTiming, getPulseStatus, isPulseTimingValid, makePulseEditDraft, type ActivePulse, type PulseAudience, type PulseEditDraft, type PulseTiming } from '../data/pulse'
 
@@ -12,6 +12,9 @@ type HereState = {
   connections: Record<string, OrbitConnection>
   blockedPeople: string[]
   privateReports: { personId: string; reason: string }[]
+  requestConnection: (gatheringId: string, personId: string) => void
+  dismissConnectionSuggestion: (gatheringId: string, personId: string) => void
+  reconcileConnections: (now: number) => void
   removeConnection: (personId: string, block?: boolean) => void
   savePrivateReport: (personId: string, reason: string) => void
   selectedPersonId: string | null
@@ -54,6 +57,37 @@ export const useHereStore = create<HereState>()(persist(
     connections: initialOrbit,
     blockedPeople: [],
     privateReports: [],
+    requestConnection: (gatheringId, personId) => {
+      const { blockedPeople, connections, gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      const now = Date.now()
+      if (!gathering || blockedPeople.includes(personId) || connections[personId]) return
+      if (getGatheringState(gathering, now)?.status !== 'completed') return
+      if (gathering.feedback?.status !== 'saved' || !gathering.feedback.reconnectWith.includes(personId)) return
+      set({
+        connections: { ...connections, [personId]: {
+          personId, gatheringId, status: 'pending', sharedMoments: 1, requestedAt: now,
+        } },
+      })
+    },
+    dismissConnectionSuggestion: (gatheringId, personId) => {
+      const { gatherings } = get()
+      const gathering = gatherings[gatheringId]
+      if (!gathering || gathering.dismissedConnections?.includes(personId)) return
+      set({ gatherings: { ...gatherings, [gatheringId]: {
+        ...gathering, dismissedConnections: [...(gathering.dismissedConnections ?? []), personId],
+      } } })
+    },
+    reconcileConnections: (now) => {
+      const { connections } = get()
+      const due = Object.values(connections).filter((connection) => isSimulatedConsentDue(connection, now))
+      if (due.length === 0) return
+      const next = { ...connections }
+      for (const connection of due) {
+        next[connection.personId] = { ...connection, status: 'mutual' }
+      }
+      set({ connections: next })
+    },
     removeConnection: (personId, block) => {
       const { connections, blockedPeople } = get()
       if (!connections[personId]) return

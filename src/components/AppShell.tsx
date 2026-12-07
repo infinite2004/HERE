@@ -1,3 +1,6 @@
+import { useEffect } from 'react'
+import { useHereStore } from '../store/useHereStore'
+import { useClock } from './ui/useClock'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const tabs = [
@@ -11,6 +14,7 @@ export function AppShell() {
 
   return (
     <div className="app-shell">
+      <ConnectionReconciler />
       <a className="skip-link" href="#main">Skip to content</a>
       <main id="main" tabIndex={-1} key={pathname}>
         <Outlet />
@@ -22,4 +26,15 @@ export function AppShell() {
       </nav>
     </div>
   )
+}
+
+function ConnectionReconciler() {
+  const now = useClock()
+  const reconcileConnections = useHereStore((state) => state.reconcileConnections)
+
+  useEffect(() => {
+    reconcileConnections(now)
+  }, [now, reconcileConnections])
+
+  return null
 }

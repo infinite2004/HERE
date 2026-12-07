@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Link, useParams } from 'react-router-dom'
+import { ConnectionSuggestions } from '../components/gathering/ConnectionSuggestions'
 import { FeedbackSheet } from '../components/gathering/FeedbackSheet'
 import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
@@ -155,6 +156,9 @@ export function GatheringScreen() {
           event.currentTarget.focus({ preventScroll: true })
           setFeedbackOpen(true)
         }}>Leave private feedback</Button>)}
+      {status === 'completed' && gathering.feedback?.status === 'saved' && (
+        <ConnectionSuggestions gatheringId={id} gathering={gathering} />
+      )}
       {feedbackOpen && status === 'completed' && !gathering.feedback && (
         <FeedbackSheet gatheringId={id} participantIds={participantIds} onClose={() => setFeedbackOpen(false)} />
       )}

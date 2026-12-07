@@ -12,6 +12,7 @@ export type Gathering = {
   changedAt?: number
   acknowledgedChange?: number
   feedback?: GatheringFeedback
+  dismissedConnections?: string[]
 }
 
 export type Attendance = 'heading-out' | 'late' | 'arrived' | 'did-not-attend'

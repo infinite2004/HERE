@@ -7,6 +7,7 @@ import { StatusChip } from '../components/ui/StatusChip'
 export function Orbit() {
   const { orbitView, toggleOrbitView, connections } = useHereStore()
   const mutual = Object.values(connections).filter(({ status }) => status === 'mutual')
+  const pending = Object.values(connections).filter(({ status }) => status === 'pending')
   const nodes = mutual.map((connection, index) => {
     const angle = (2 * Math.PI * index) / mutual.length - Math.PI / 2
     return { ...connection, x: 50 + 34 * Math.cos(angle), y: 50 + 34 * Math.sin(angle) }
@@ -53,6 +54,19 @@ export function Orbit() {
             </ul>
           )}
         </>
+      )}
+      {pending.length > 0 && (
+        <section className="plan-list" aria-label="Pending connection requests">
+          <h2>Pending requests</h2>
+          <ul className="plan-list">
+            {pending.map(({ personId }) => (
+              <li className="opportunity-card" key={personId}>
+                <h3>{getParticipantName(personId)}</h3>
+                <p>Waiting for simulated consent.</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </section>
   )
