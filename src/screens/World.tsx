@@ -6,6 +6,7 @@ import { formatPulseTime, getPulseMinutesRemaining, getPulseStatus, pulseAudienc
 import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
+import { findOpportunity, opportunitySeeds } from '../data/opportunities'
 import { worldPeople } from '../data/world'
 import { useHereStore } from '../store/useHereStore'
 
@@ -14,6 +15,8 @@ export function World() {
   const { pulse, now } = usePulseClock()
   const pulseStatus = getPulseStatus(pulse, now)
   const isLive = pulseStatus === 'live'
+  const opportunity = findOpportunity(pulse, now)
+  const opportunitySeed = opportunitySeeds.find((seed) => seed.id === opportunity?.seedId)
   const pulseLabels = { idle: 'Your Pulse is off.', live: 'Pulse live', scheduled: 'Pulse scheduled', paused: 'Pulse paused' }
   const pulseLabel = pulseLabels[pulseStatus]
   const [dialog, setDialog] = useState<'create' | 'edit' | 'end' | null>(null)
@@ -52,6 +55,7 @@ export function World() {
               onSelect={selectPerson}
               selfStatus={isLive && pulse ? `Live · ${pulse.intent}` : pulseStatus === 'scheduled' ? 'Scheduled' : pulseStatus === 'paused' ? 'Paused' : 'Not open'}
               live={isLive}
+              showForming={pulseStatus === 'idle' || Boolean(opportunity)}
             />
             <div className="world-headline">
               {pulse && pulseStatus !== 'idle' ? (
@@ -76,8 +80,11 @@ export function World() {
               </>
             ) : (
               <>
-                <h2>Your people, in motion.</h2>
-                <p>{isLive ? 'We’ll show a possibility when intent, time, and trust align.' : 'You choose who can see your Pulse. Your exact location stays private.'}</p>
+                <h2>{opportunitySeed ? opportunitySeed.title : isLive ? 'Nothing has lined up yet' : 'Your people, in motion.'}</h2>
+                <p>{opportunitySeed
+                  ? 'Your intent, time, and audience line up for this possibility.'
+                  : isLive ? 'Your Pulse stays open until the end of your window.'
+                    : 'You choose who can see your Pulse. Your exact location stays private.'}</p>
               </>
             )}
           </div>
