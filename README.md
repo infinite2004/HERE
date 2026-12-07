@@ -37,6 +37,10 @@ Open `/research` for fictional scenario controls and a simulated clock. The part
 
 Use sections 42–45 of the product spec for the Friday evening prompt, interview questions, and observation checklist. Give the prompt before explaining the interface. Note how long Pulse creation and commitment take, and ask the participant to explain the audience, trust path, optional invitation, and locked plan in their own words.
 
+## Deployment
+
+The GitHub Pages workflow is manual. It builds for the Pages base path and includes a client-side fallback for direct links and refreshes. GitHub Pages serves these fallback documents with HTTP 404 while the app renders the requested route. Public deployment is deferred.
+
 | Path | What lives there |
 | --- | --- |
 | `src/App.tsx`, `src/components/AppShell.tsx` | Routes, shell, and bottom navigation |

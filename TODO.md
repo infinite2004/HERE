@@ -1,6 +1,6 @@
 # HERE V0.3 development checklist
 
-**Current milestone:** The participant journey and research controls are implemented. Browser QA passed. Physical iPhone verification remains open.
+**Current milestone:** The participant journey and research controls are implemented. Browser QA passed and deployment is prepared. Physical iPhone verification and hosted checks remain open.
 
 ## 1. Application foundation
 
@@ -52,7 +52,8 @@
 - [x] Record anonymous action names and elapsed time only after participant opt-in. Provide local export, revocation, and a test guide for sections 42–45.
 - [x] Verify the full journey in Chromium and WebKit at 320, 390, and 430px. Cover recovery, keyboard flow, reduced motion, and 150% text at 320px.
 - [ ] Verify on a physical iPhone. Check touch targets, Safari safe areas, and time-away recovery.
-- [ ] Deploy the prototype with client-side route fallback, then verify refresh and direct navigation on the hosted routes.
+- [x] Prepare a manual GitHub Pages workflow and verify the production build and client-side fallback locally.
+- [ ] Publish the prototype and verify refresh and direct navigation on the hosted routes. Public deployment is deferred.
 
 ## Start here
 
