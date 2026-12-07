@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Link, useParams } from 'react-router-dom'
 import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
@@ -11,7 +12,7 @@ import { useHereStore } from '../store/useHereStore'
 const titles = {
   waiting: 'Waiting for commitments',
   viable: 'The plan can happen',
-  ready: 'The group reached its cutoff',
+  locked: 'It’s happening',
   expired: 'That plan didn’t lock',
 }
 
@@ -19,6 +20,7 @@ export function GatheringScreen() {
   const { id = '' } = useParams()
   const gathering = useHereStore((state) => state.gatherings[id])
   const now = useClock()
+  const reduceMotion = useReducedMotion()
   const createInvitation = useHereStore((state) => state.createInvitation)
   const resolveInvitation = useHereStore((state) => state.resolveInvitation)
   const [shareOpen, setShareOpen] = useState(false)
@@ -44,11 +46,17 @@ export function GatheringScreen() {
   return (
     <section className="dispatch-screen">
       <header>
-        <StatusChip>Simulated plan</StatusChip>
+        <StatusChip tone={status === 'locked' ? 'available' : undefined}>{status === 'locked' ? 'Locked · Simulated' : 'Simulated plan'}</StatusChip>
         <h1>{titles[status]}</h1>
         <p>{seed.minimum} minimum · {seed.capacity} maximum</p>
       </header>
-      <article className="opportunity-card">
+      <motion.article
+        key={status === 'locked' ? 'locked' : 'forming'}
+        className={status === 'locked' ? 'opportunity-card locked-card' : 'opportunity-card'}
+        initial={status === 'locked' ? { opacity: 0, scale: reduceMotion ? 1 : 0.96 } : false}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0.06 : 0.36, ease: [0.16, 1, 0.3, 1] }}
+      >
         <h2>{seed.title}</h2>
         <div className="participant-group">
           <svg aria-hidden="true" viewBox="0 0 320 96" preserveAspectRatio="none">
@@ -59,13 +67,20 @@ export function GatheringScreen() {
           </ul>
         </div>
         <p role="status">
-          {participantIds.length} confirmed · {remaining} {remaining === 1 ? 'place' : 'places'} open
+          {participantIds.length} confirmed{status !== 'locked' && ` · ${remaining} ${remaining === 1 ? 'place' : 'places'} open`}
         </p>
         <p>{status === 'waiting' ? `At least ${seed.minimum} people must confirm by ${cutoff}.`
           : status === 'expired' ? 'The group stayed below its minimum. Your place was released.'
             : status === 'viable' ? `The minimum is reached. Optional spots can fill until ${cutoff}.`
-              : 'The minimum was met.'}</p>
-      </article>
+              : 'Everyone shown has confirmed.'}</p>
+      </motion.article>
+      {status === 'locked' && (
+        <article className="opportunity-card">
+          <h2>Meet here</h2>
+          <p>{formatPulseTime(gathering.opportunity.startsAt)} · {seed.venue}</p>
+          <p>{seed.address}<br />{seed.meetingPoint}</p>
+        </article>
+      )}
       {status === 'viable' && (remaining > 0 || invite) && (
         <Button variant="secondary" aria-haspopup="dialog" onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true })
@@ -76,7 +91,7 @@ export function GatheringScreen() {
         <BottomSheet title="One optional spot" onClose={() => setShareOpen(false)}>
           <p className="sheet-intro">Friends of friends only. The group can go ahead without this spot. Invite previews show the activity, time, cost, and public venue area.</p>
           <div className="opportunity-review">
-            {inviteStatus === 'open' && invite && <>
+            {inviteStatus === 'open' && status === 'viable' && invite && <>
               <p>Link active until {formatPulseTime(invite.expiresAt)}. Claims are simulated on this device.</p>
               <label className="invite-link">Invite link <input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} /></label>
               <Button onClick={async () => {

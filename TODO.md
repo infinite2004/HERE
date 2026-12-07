@@ -36,7 +36,7 @@
 - [x] Open a persisted Forming plan after acceptance and show waiting, minimum reached, and cutoff outcomes.
 - [x] Use per-activity minimum and maximum sizes and simulate timed arrivals and departures.
 - [x] Create, copy, preview, claim, expire, and revoke one optional invitation in the local simulation.
-- [ ] Implement the Locked transition, confirmed logistics, and reduced-motion alternative.
+- [x] Lock at capacity or at a viable cutoff, freeze the confirmed roster, and reveal logistics with reduced-motion support.
 - [ ] Implement attendance, plan changes, and cancellation. Replace the Plans placeholder with state-driven plan views.
 
 ## 6. Relationships

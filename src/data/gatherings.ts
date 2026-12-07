@@ -26,22 +26,42 @@ export function getGatheringState(gathering: Gathering, now: number) {
   const seed = getOpportunitySeed(gathering.opportunity)
   if (!seed) return null
 
+  const cutoff = gathering.opportunity.cutoffAt
+  const claimedAt = gathering.invitations?.find((invite) => invite.claimedAt !== undefined)?.claimedAt
+  const checkpoints = [gathering.acceptedAt]
+  if (gathering.staggeredParticipants) {
+    checkpoints.push(...seed.participantIds.map((_, index) => gathering.acceptedAt + (index + 1) * 30_000))
+    checkpoints.push(gathering.acceptedAt + 90_000)
+  }
+  if (claimedAt !== undefined) checkpoints.push(claimedAt)
+  const filledAt = checkpoints.sort((first, second) => first - second)
+    .find((time) => time <= Math.min(now, cutoff)
+      && participantsAt(gathering, seed.participantIds, seed.capacity, claimedAt, time).length === seed.capacity)
+  const participantIds = participantsAt(gathering, seed.participantIds, seed.capacity, claimedAt, filledAt ?? Math.min(now, cutoff))
+  const viable = participantIds.length >= seed.minimum
+  const status: 'waiting' | 'viable' | 'locked' | 'expired' = filledAt !== undefined || now >= cutoff
+    ? (viable ? 'locked' : 'expired')
+    : (viable ? 'viable' : 'waiting')
+  return { seed, participantIds, status }
+}
+
+function participantsAt(
+  gathering: Gathering, seededIds: readonly string[], capacity: number,
+  claimedAt: number | undefined, time: number,
+) {
   const participantIds = ['you']
-  const elapsed = Math.min(now, gathering.opportunity.cutoffAt) - gathering.acceptedAt
+  const elapsed = time - gathering.acceptedAt
   if (!gathering.waitsForParticipants) {
     const confirmed = gathering.staggeredParticipants
-      ? seed.participantIds.filter((_, index) => elapsed >= (index + 1) * 30_000)
-      : seed.participantIds
+      ? seededIds.filter((_, index) => elapsed >= (index + 1) * 30_000)
+      : seededIds
     participantIds.push(...confirmed)
   }
-  if (gathering.staggeredParticipants && elapsed >= 90_000 && elapsed < 150_000 && participantIds.length + 1 < seed.capacity) {
+  if (claimedAt !== undefined && claimedAt <= time) participantIds.push('eli')
+  if (gathering.staggeredParticipants && elapsed >= 90_000 && elapsed < 150_000 && participantIds.length < capacity) {
     participantIds.push('nia')
   }
-  if (gathering.invitations?.some((invite) => invite.claimedAt !== undefined)) participantIds.push('eli')
-  const viable = participantIds.length >= seed.minimum
-  const cutoffReached = now >= gathering.opportunity.cutoffAt
-  const status: 'waiting' | 'viable' | 'ready' | 'expired' = cutoffReached ? (viable ? 'ready' : 'expired') : (viable ? 'viable' : 'waiting')
-  return { seed, participantIds, status }
+  return participantIds
 }
 
 export function getParticipantName(id: string) {

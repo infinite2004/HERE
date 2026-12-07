@@ -340,6 +340,7 @@ button:not(:disabled), a[href] { cursor: pointer; }
   border-radius: var(--radius-sheet);
   background: var(--color-surface);
 }
+.locked-card { border-color: var(--color-activation); }
 .opportunity-card h2 { font: 400 1.6rem/1.1 var(--font-display); }
 .opportunity-card p, .opportunity-deadline { font-size: 0.875rem; color: var(--color-secondary); }
 .opportunity-facts {
