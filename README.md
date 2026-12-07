@@ -37,9 +37,18 @@ Open `/research` for fictional scenario controls and a simulated clock. The part
 
 Use sections 42–45 of the product spec for the Friday evening prompt, interview questions, and observation checklist. Give the prompt before explaining the interface. Note how long Pulse creation and commitment take, and ask the participant to explain the audience, trust path, optional invitation, and locked plan in their own words.
 
+## Browser verification
+
+```sh
+npx playwright install chromium webkit
+npm run test:e2e
+```
+
+The suite builds the Pages bundle and serves it on a temporary local port. It exercises the commitment and gathering flow through mutual Orbit in Chromium and WebKit at 320, 390, and 430 px. It also checks late-arrival recovery, cancelled invitations, consent and export, keyboard navigation, and direct-route refresh through the Pages fallback. The **Verify HERE** GitHub workflow runs the same suite on pushes to `main` and pull requests.
+
 ## Deployment
 
-The GitHub Pages workflow is manual. It builds for the Pages base path and includes a client-side fallback for direct links and refreshes. GitHub Pages serves these fallback documents with HTTP 404 while the app renders the requested route. Public deployment is deferred.
+Run `npm run build:pages` to generate the release files locally. The GitHub Pages workflow is manual. It builds for the Pages base path and includes a client-side fallback for direct links and refreshes. GitHub Pages serves these fallback documents with HTTP 404 while the app renders the requested route. Public deployment is deferred.
 
 | Path | What lives there |
 | --- | --- |
