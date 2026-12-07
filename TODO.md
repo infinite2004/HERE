@@ -27,7 +27,7 @@
 ## 4. Opportunity
 
 - [x] Match deterministically against seeded participants, compatible intents, overlapping windows, and the chosen audience.
-- [ ] Build the Opportunity card and detail view for activity, timing, venue, cost, and capacity.
+- [x] Show a reviewable Opportunity card and details for activity, timing, public venue, cost, and capacity.
 - [ ] Build the trust graph and an equivalent readable list.
 - [ ] Support acceptance and rejection, including repeated actions and the approved expired, full, and unavailable states.
 

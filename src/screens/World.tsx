@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { WorldConstellation } from '../components/constellation/WorldConstellation'
+import { OpportunityCard, OpportunityDetail } from '../components/opportunity/OpportunityCard'
 import { PulseSheet } from '../components/pulse/PulseSheet'
 import { usePulseClock } from '../components/pulse/usePulseClock'
 import { formatPulseTime, getPulseMinutesRemaining, getPulseStatus, pulseAudienceLabels } from '../data/pulse'
 import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
-import { findOpportunity, opportunitySeeds } from '../data/opportunities'
+import { findOpportunity, type Opportunity } from '../data/opportunities'
 import { worldPeople } from '../data/world'
 import { useHereStore } from '../store/useHereStore'
 
@@ -16,7 +17,7 @@ export function World() {
   const pulseStatus = getPulseStatus(pulse, now)
   const isLive = pulseStatus === 'live'
   const opportunity = findOpportunity(pulse, now)
-  const opportunitySeed = opportunitySeeds.find((seed) => seed.id === opportunity?.seedId)
+  const [review, setReview] = useState<Opportunity | null>(null)
   const pulseLabels = { idle: 'Your Pulse is off.', live: 'Pulse live', scheduled: 'Pulse scheduled', paused: 'Pulse paused' }
   const pulseLabel = pulseLabels[pulseStatus]
   const [dialog, setDialog] = useState<'create' | 'edit' | 'end' | null>(null)
@@ -80,16 +81,16 @@ export function World() {
               </>
             ) : (
               <>
-                <h2>{opportunitySeed ? opportunitySeed.title : isLive ? 'Nothing has lined up yet' : 'Your people, in motion.'}</h2>
-                <p>{opportunitySeed
-                  ? 'Your intent, time, and audience line up for this possibility.'
-                  : isLive ? 'Your Pulse stays open until the end of your window.'
-                    : 'You choose who can see your Pulse. Your exact location stays private.'}</p>
+                <h2>{opportunity ? 'Your people, in motion.' : isLive ? 'Nothing has lined up yet' : 'Your people, in motion.'}</h2>
+                <p>{isLive ? 'Your Pulse stays open until the end of your window.'
+                  : 'You choose who can see your Pulse. Your exact location stays private.'}</p>
               </>
             )}
           </div>
+          {opportunity && <OpportunityCard opportunity={opportunity} onReview={() => setReview(opportunity)} />}
         </div>
       </div>
+      {review && <OpportunityDetail opportunity={review} onClose={() => setReview(null)} />}
       <p className="sr-only" role="status">{pulseLabel}</p>
       {pulseStatus === 'idle' ? <Button
         className="world-action"

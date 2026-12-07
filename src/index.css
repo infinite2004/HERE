@@ -307,6 +307,35 @@ button:not(:disabled), a[href] { cursor: pointer; }
 .world-pulse-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .world-pulse-actions > button { flex: 1 1 auto; padding-inline: 12px; }
 
+.opportunity-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-secondary);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface);
+}
+.opportunity-card h2 { font: 400 1.6rem/1.1 var(--font-display); }
+.opportunity-card p, .opportunity-deadline { font-size: 0.875rem; color: var(--color-secondary); }
+.opportunity-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.opportunity-facts > div {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--color-secondary);
+  border-radius: 12px;
+}
+.opportunity-facts dt { font-size: 0.75rem; color: var(--color-secondary); }
+.opportunity-facts dd { margin: 0; overflow-wrap: anywhere; }
+.opportunity-review { display: grid; align-content: start; gap: 16px; }
+
 .sheet-dialog {
   position: fixed;
   inset: auto 0 0;

@@ -3,7 +3,7 @@ import { worldPeople, type Intent } from './world'
 
 const minute = 60_000
 
-type OpportunitySeed = {
+export type OpportunitySeed = {
   id: string
   title: string
   description: string
@@ -83,4 +83,8 @@ export function findOpportunity(pulse: ActivePulse | null, now: number): Opportu
   }
 
   return null
+}
+
+export function getOpportunitySeed(opportunity: Opportunity) {
+  return opportunitySeeds.find((seed) => seed.id === opportunity.seedId)
 }
