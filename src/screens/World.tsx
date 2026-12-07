@@ -7,16 +7,18 @@ import { formatPulseTime, getPulseMinutesRemaining, getPulseStatus, pulseAudienc
 import { BottomSheet } from '../components/ui/BottomSheet'
 import { Button } from '../components/ui/Button'
 import { StatusChip } from '../components/ui/StatusChip'
-import { findOpportunity, type Opportunity } from '../data/opportunities'
+import { findOpportunity, getOpportunityStatus, type Opportunity } from '../data/opportunities'
 import { worldPeople } from '../data/world'
 import { useHereStore } from '../store/useHereStore'
 
 export function World() {
   const { worldView, selectedPersonId, toggleWorldView, selectPerson, beginPulseEdit, togglePulsePaused, endPulse } = useHereStore()
+  const { opportunityScenario, opportunityDecisions, decideOpportunity } = useHereStore()
   const { pulse, now } = usePulseClock()
   const pulseStatus = getPulseStatus(pulse, now)
   const isLive = pulseStatus === 'live'
-  const opportunity = findOpportunity(pulse, now)
+  const match = findOpportunity(pulse, now)
+  const opportunity = match && !opportunityDecisions[match.id] ? match : null
   const [review, setReview] = useState<Opportunity | null>(null)
   const pulseLabels = { idle: 'Your Pulse is off.', live: 'Pulse live', scheduled: 'Pulse scheduled', paused: 'Pulse paused' }
   const pulseLabel = pulseLabels[pulseStatus]
@@ -81,7 +83,7 @@ export function World() {
               </>
             ) : (
               <>
-                <h2>{opportunity ? 'Your people, in motion.' : isLive ? 'Nothing has lined up yet' : 'Your people, in motion.'}</h2>
+                <h2>{isLive && !opportunity ? 'Nothing has lined up yet' : 'Your people, in motion.'}</h2>
                 <p>{isLive ? 'Your Pulse stays open until the end of your window.'
                   : 'You choose who can see your Pulse. Your exact location stays private.'}</p>
               </>
@@ -90,7 +92,14 @@ export function World() {
           {opportunity && <OpportunityCard opportunity={opportunity} onReview={() => setReview(opportunity)} />}
         </div>
       </div>
-      {review && <OpportunityDetail opportunity={review} onClose={() => setReview(null)} />}
+      {review && (
+        <OpportunityDetail
+          opportunity={review}
+          status={getOpportunityStatus(review, pulse, now, opportunityScenario, opportunityDecisions[review.id])}
+          onDecide={(decision) => decideOpportunity(review, decision)}
+          onClose={() => setReview(null)}
+        />
+      )}
       <p className="sr-only" role="status">{pulseLabel}</p>
       {pulseStatus === 'idle' ? <Button
         className="world-action"

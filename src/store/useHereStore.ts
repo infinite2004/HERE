@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { getOpportunityStatus, type Opportunity, type OpportunityDecision, type OpportunityScenario } from '../data/opportunities'
+import type { Gathering } from '../data/gatherings'
 import type { Intent } from '../data/world'
 import { defaultPulseTiming, getPulseStatus, isPulseTimingValid, makePulseEditDraft, type ActivePulse, type PulseAudience, type PulseEditDraft, type PulseTiming } from '../data/pulse'
 
@@ -11,6 +13,9 @@ type HereState = {
   draftAudience: PulseAudience
   activePulse: ActivePulse | null
   editDraft: PulseEditDraft | null
+  opportunityScenario: OpportunityScenario
+  opportunityDecisions: Record<string, OpportunityDecision>
+  gatherings: Record<string, Gathering>
   toggleWorldView: () => void
   selectPerson: (id: string) => void
   saveDraftIntent: (intent: Intent) => void
@@ -24,6 +29,7 @@ type HereState = {
   savePulseEdit: () => boolean
   togglePulsePaused: () => void
   endPulse: () => void
+  decideOpportunity: (opportunity: Opportunity, decision: OpportunityDecision) => void
 }
 
 export const useHereStore = create<HereState>()(persist(
@@ -35,6 +41,9 @@ export const useHereStore = create<HereState>()(persist(
     draftAudience: 'friends',
     activePulse: null,
     editDraft: null,
+    opportunityScenario: 'normal',
+    opportunityDecisions: {},
+    gatherings: {},
     toggleWorldView: () => set((state) => ({
       worldView: state.worldView === 'spatial' ? 'list' : 'spatial',
     })),
@@ -109,9 +118,27 @@ export const useHereStore = create<HereState>()(persist(
       }
     },
     endPulse: () => set({ activePulse: null, editDraft: null }),
+    decideOpportunity: (opportunity, decision) => {
+      const { activePulse, opportunityDecisions, opportunityScenario, gatherings } = get()
+      const now = Date.now()
+      const status = getOpportunityStatus(opportunity, activePulse, now, opportunityScenario, opportunityDecisions[opportunity.id])
+      if (status !== 'available') return
+      set({
+        opportunityDecisions: { ...opportunityDecisions, [opportunity.id]: decision },
+        ...(decision === 'accepted' && {
+          gatherings: { ...gatherings, [opportunity.id]: { opportunity, acceptedAt: now } },
+        }),
+      })
+    },
   }),
   {
     name: 'here-world-v1',
-    partialize: ({ worldView, draftIntent, draftTiming, draftAudience, activePulse, editDraft }) => ({ worldView, draftIntent, draftTiming, draftAudience, activePulse, editDraft }),
+    partialize: ({
+      worldView, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
+      opportunityScenario, opportunityDecisions, gatherings,
+    }) => ({
+      worldView, draftIntent, draftTiming, draftAudience, activePulse, editDraft,
+      opportunityScenario, opportunityDecisions, gatherings,
+    }),
   },
 ))

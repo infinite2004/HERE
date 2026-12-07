@@ -88,3 +88,21 @@ export function findOpportunity(pulse: ActivePulse | null, now: number): Opportu
 export function getOpportunitySeed(opportunity: Opportunity) {
   return opportunitySeeds.find((seed) => seed.id === opportunity.seedId)
 }
+
+export type OpportunityScenario = 'normal' | 'full' | 'withdrawn'
+export type OpportunityDecision = 'accepted' | 'declined'
+export type OpportunityStatus = 'available' | OpportunityDecision | 'expired' | 'full' | 'unavailable'
+
+export function getOpportunityStatus(
+  opportunity: Opportunity,
+  pulse: ActivePulse | null,
+  now: number,
+  scenario: OpportunityScenario,
+  decision?: OpportunityDecision,
+): OpportunityStatus {
+  if (decision) return decision
+  if (opportunity.respondBy <= now) return 'expired'
+  if (scenario === 'withdrawn' || findOpportunity(pulse, now)?.id !== opportunity.id) return 'unavailable'
+  if (scenario === 'full') return 'full'
+  return 'available'
+}
