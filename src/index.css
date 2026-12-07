@@ -307,6 +307,31 @@ button:not(:disabled), a[href] { cursor: pointer; }
 .world-pulse-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .world-pulse-actions > button { flex: 1 1 auto; padding-inline: 12px; }
 
+.dispatch-screen {
+  display: grid;
+  gap: 24px;
+  padding: 28px var(--gutter);
+}
+.dispatch-screen header { display: grid; gap: 12px; }
+.dispatch-screen h1 { font: 400 clamp(1.875rem, 10vw, 2.625rem)/1.04 var(--font-display); }
+.dispatch-screen header p { color: var(--color-secondary); }
+.dispatch-screen > a.button { text-align: center; display: grid; place-items: center; }
+.participant-group { position: relative; isolation: isolate; min-height: 96px; display: grid; align-items: center; padding: 10px; }
+.participant-group svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.participant-group ellipse { fill: none; stroke: var(--color-change); stroke-width: 1; }
+.participant-group ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.participant-group li {
+  display: grid;
+  place-items: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 4px 8px;
+  border: 1px solid var(--color-activation);
+  border-radius: 100px;
+  color: var(--color-canvas);
+  background: var(--color-activation);
+  font-size: 0.8125rem;
+}
 .opportunity-card {
   display: grid;
   gap: 12px;

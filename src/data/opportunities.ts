@@ -89,7 +89,7 @@ export function getOpportunitySeed(opportunity: Opportunity) {
   return opportunitySeeds.find((seed) => seed.id === opportunity.seedId)
 }
 
-export type OpportunityScenario = 'normal' | 'full' | 'withdrawn'
+export type OpportunityScenario = 'normal' | 'full' | 'withdrawn' | 'waiting'
 export type OpportunityDecision = 'accepted' | 'declined'
 export type OpportunityStatus = 'available' | OpportunityDecision | 'expired' | 'full' | 'unavailable'
 

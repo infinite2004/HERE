@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
+import { GatheringScreen } from './screens/Gathering'
 import { World } from './screens/World'
 
 export function App() {
@@ -7,6 +8,7 @@ export function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<World />} />
+        <Route path="plans/:id" element={<GatheringScreen />} />
         <Route path="plans" element={<Placeholder title="Plans" />} />
         <Route path="orbit" element={<Placeholder title="Orbit" />} />
         <Route path="*" element={<Navigate to="/" replace />} />

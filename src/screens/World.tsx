@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { WorldConstellation } from '../components/constellation/WorldConstellation'
 import { OpportunityCard, OpportunityDetail } from '../components/opportunity/OpportunityCard'
@@ -12,6 +13,7 @@ import { worldPeople } from '../data/world'
 import { useHereStore } from '../store/useHereStore'
 
 export function World() {
+  const navigate = useNavigate()
   const { worldView, selectedPersonId, toggleWorldView, selectPerson, beginPulseEdit, togglePulsePaused, endPulse } = useHereStore()
   const { opportunityScenario, opportunityDecisions, decideOpportunity } = useHereStore()
   const { pulse, now } = usePulseClock()
@@ -96,7 +98,12 @@ export function World() {
         <OpportunityDetail
           opportunity={review}
           status={getOpportunityStatus(review, pulse, now, opportunityScenario, opportunityDecisions[review.id])}
-          onDecide={(decision) => decideOpportunity(review, decision)}
+          onDecide={(decision) => {
+            decideOpportunity(review, decision)
+            if (decision === 'accepted' && useHereStore.getState().gatherings[review.id]) {
+              navigate(`/plans/${encodeURIComponent(review.id)}`)
+            }
+          }}
           onClose={() => setReview(null)}
         />
       )}
